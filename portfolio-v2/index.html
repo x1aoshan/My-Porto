@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malvin Gunawan — Portfolio</title>
+  <meta name="description" content="Portfolio of Malvin Gunawan, Information Systems student at UMN.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="ic-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="ic-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></symbol>
+    <symbol id="ic-whatsapp" viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.5z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></symbol>
+    <symbol id="ic-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.8v.1M12 16v-5.5M12 13c0-1.5 1-2.5 2.3-2.5S16.5 11.3 16.5 13v3"/></symbol>
+    <symbol id="ic-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  </svg>
+
+  <header class="nav">
+    <div class="nav__in">
+      <a class="brand" href="#beranda">mg.</a>
+      <nav class="nav__links" aria-label="Main navigation">
+        <a href="#tentang">about</a>
+        <a href="#pengalaman">experience</a>
+        <a href="#proyek">projects</a>
+        <a href="#pendidikan">education</a>
+      </nav>
+      <div class="nav__right">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light/dark theme">
+          <svg class="i theme-ico theme-ico--sun"><use href="#ic-sun"/></svg>
+          <svg class="i theme-ico theme-ico--moon"><use href="#ic-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="beranda">
+      <div class="wrap">
+        <!-- Titik-titik membentuk foto. Simpan fotomu sebagai foto.jpg di folder ini (wajah di tengah);
+             selama belum ada, titik-titik membentuk inisial MG. -->
+        <canvas class="hero__canvas" id="dots" width="480" height="480" aria-label="Dot portrait illustration"></canvas>
+        <h1>hi, <strong id="typed">malvin</strong> here.<span class="cursor" aria-hidden="true"></span></h1>
+        <p>Enthusiastic about Data Analytics and technology development, always eager to keep learning new things.</p>
+        <div class="hero__actions">
+          <a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=malving2020@gmail.com" target="_blank" rel="noopener">
+            <svg class="i"><use href="#ic-mail"/></svg> Say hi!
+          </a>
+        </div>
+      </div>
+
+      <!-- MINI GAME (logika ada di game.js) -->
+      <canvas class="game" id="game" aria-hidden="true"></canvas>
+      <div class="game-ui">
+        <button class="game-btn" id="gameBtn" type="button" aria-pressed="false"><span class="game-btn__dot"></span>Game mode</button>
+        <button class="game-info" id="gameInfo" type="button" aria-label="How to play" aria-expanded="false" aria-controls="howto">i</button>
+        <span class="game-hud" id="hud" hidden></span>
+        <div class="notice" id="gameNotice" role="status" hidden>
+          <svg class="i notice__ico"><use href="#ic-moon"/></svg>
+          <div>
+            <p class="notice__title">The game is only available in night mode</p>
+            <p class="notice__text">In daylight the sun is too hot, and your character could get burned.</p>
+            <button class="btn btn--sm" id="toNight" type="button">Switch to night</button>
+          </div>
+        </div>
+        <div class="howto" id="howto" hidden>
+          <p class="howto__title">How to play</p>
+          <ul>
+            <li><kbd>← →</kbd> move</li>
+            <li><kbd>space</kbd> jump</li>
+            <li><kbd>↓</kbd> drop down</li>
+            <li><kbd>esc</kbd> exit</li>
+          </ul>
+          <p class="howto__goal">Collect your scattered brain cells and dodge the logs thrown by the red guy. Don't fall!</p>
+        </div>
+      </div>
+      <div class="game-over" id="gameOver" hidden>
+        <div class="game-over__box" role="alertdialog" aria-labelledby="overTitle">
+          <h2 id="overTitle">you fell</h2>
+          <p id="overText">your brain cells scatter further</p>
+          <button class="btn btn--sm" id="retry" type="button">try again</button>
+          <small>or press space</small>
+        </div>
+      </div>
+      <div class="pad" aria-hidden="true">
+        <button type="button" data-k="left">◀</button>
+        <button type="button" data-k="right">▶</button>
+        <button type="button" data-k="jump">▲</button>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="s" id="tentang">
+      <div class="wrap reveal">
+        <h2 class="label"><span>/</span> about me</h2>
+        <div class="about">
+        <div class="about__text">
+        <p>Undergraduate <strong>Information Systems</strong> student at Universitas Multimedia Nusantara who adapts well, 
+          communicative, proactive, and enjoys collaborating. Eager to grow through new challenges and experiences.</p>
+        <p>Experience in organizations and the workplace has built my skills in team coordination, event management, and operational support.</p>
+        <p style="margin-top:1.4rem">Some of the technologies that I use:</p>
+
+        <!-- Tambah ikon baru: salin satu <li class="tool"> lalu ganti data-name dan alamat gambarnya -->
+        <ul class="tools">
+          <li class="tool" data-name="Tableau" tabindex="0"><img src="icons/tableau.svg" alt="Tableau" loading="lazy"></li>
+          <li class="tool" data-name="SQL" tabindex="0"><img src="icons/mysql.svg" alt="SQL" loading="lazy"></li>
+          <li class="tool" data-name="RStudio" tabindex="0"><img src="icons/rstudio.svg" alt="RStudio" loading="lazy"></li>
+          <li class="tool" data-name="Machine Learning" tabindex="0"><img src="icons/scikitlearn.svg" alt="Machine Learning" loading="lazy"></li>
+          <li class="tool" data-name="Deep Learning" tabindex="0"><img src="icons/tensorflow.svg" alt="Deep Learning" loading="lazy"></li>
+          <li class="tool" data-name="Java" tabindex="0"><img src="icons/java.svg" alt="Java" loading="lazy"></li>
+          <li class="tool" data-name="HTML5" tabindex="0"><img src="icons/html5.svg" alt="HTML5" loading="lazy"></li>
+          <li class="tool" data-name="CSS3" tabindex="0"><img src="icons/css3.svg" alt="CSS3" loading="lazy"></li>
+          <li class="tool" data-name="Claude" tabindex="0"><img src="icons/claude.svg" alt="Claude" loading="lazy"></li>
+          <li class="tool" data-name="ChatGPT" tabindex="0"><img src="icons/openai.svg" alt="ChatGPT" loading="lazy"></li>
+        </ul>
+        <p class="soft">Soft skills: communication, leadership, public speaking, mentoring, problem solving.</p>
+        </div>
+        <figure class="about__photo"><img src="foto.jpg" alt="Photo of Malvin Gunawan" loading="lazy"></figure>
+      </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="s" id="pengalaman">
+      <div class="wrap reveal">
+        <h2 class="label"><span>/</span> experience</h2>
+        <div class="xp">
+          <div class="tabs" role="tablist" aria-label="Experience">
+            <button class="tab" role="tab" aria-selected="true"  aria-controls="p0" id="t0">DISCO XIII</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="p1" id="t1" tabindex="-1">UMN Radio</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2" tabindex="-1">Radioactive</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3" tabindex="-1">The Kriuk</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="p4" id="t4" tabindex="-1">ALIVE 11.0</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="p5" id="t5" tabindex="-1">OMB UMN</button>
+          </div>
+          <div>
+            <div class="panel" role="tabpanel" id="p0" aria-labelledby="t0">
+              <h3>Person in Charge Coordinator <em>@ DISCO XIII</em></h3>
+              <p class="when">01/2026 — 11/2026</p>
+              <ul>
+                <li>Coordinated committee members, assigned tasks, and monitored team performance from preparation through the event itself.</li>
+                <li>Managed event operations, supervised participants, and collaborated with other divisions to keep the event on schedule.</li>
+                <li>Handled operational issues and unexpected situations during the event.</li>
+              </ul>
+            </div>
+            <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+              <h3>Staff Maintenance <em>@ UMN Radio</em></h3>
+              <p class="when">03/2026 — PRESENT</p>
+              <ul>
+                <li>Maintained and inspected radio equipment and facilities to keep them ready for use.</li>
+                <li>Carried out routine maintenance and troubleshot equipment when problems occurred.</li>
+              </ul>
+            </div>
+            <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+              <h3>RIELED (Equipment and Security) <em>@ UMN Radioactive 2026</em></h3>
+              <p class="when">02/2026 — 10/2026</p>
+              <ul>
+                <li>Adapted quickly and managed time while preparing equipment and security for the event.</li>
+              </ul>
+            </div>
+            <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+              <h3>Staff <em>@ Ayam Geprek The Kriuk</em></h3>
+              <p class="when">02/2026 — 05/2026</p>
+              <ul>
+                <li>Served customers and handled orders, questions, and complaints.</li>
+                <li>Operated the register, managed inventory, and kept the workplace clean.</li>
+              </ul>
+            </div>
+            <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+              <h3>Equipment and Security <em>@ ALIVE 11.0</em></h3>
+              <p class="when">03/2025 — 10/2025</p>
+              <ul>
+                <li>Adapted quickly and managed time while preparing equipment and security for the event.</li>
+              </ul>
+            </div>
+            <div class="panel" role="tabpanel" id="p5" aria-labelledby="t5" hidden>
+              <h3>Person in Charge <em>@ OMB UMN 2025</em></h3>
+              <p class="when">03/2025 — 09/2025</p>
+              <ul>
+                <li>Led and coordinated the team, and handled mentoring and public speaking.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="s" id="proyek">
+      <div class="wrap reveal">
+        <h2 class="label"><span>/</span> projects</h2>
+        <div class="cards">
+          <!-- REPLACE the title, description, and links (#) with your own projects -->
+          <article class="card">
+            <h3>project 1</h3>
+            <p>Coming soon.</p>
+            <p class="tags">blank</p>
+            <div class="links"><a href="#">Demo</a><a href="#">Source code</a></div>
+          </article>
+          <article class="card">
+            <h3>project 2</h3>
+            <p>Coming soon.</p>
+            <p class="tags">blank</p>
+            <div class="links"><a href="#">Demo</a><a href="#">Source code</a></div>
+          </article>
+          <article class="card">
+            <h3>project 3</h3>
+            <p>Coming soon.</p>
+            <p class="tags">blank</p>
+            <div class="links"><a href="#">Demo</a><a href="#">Source code</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="s" id="pendidikan">
+      <div class="wrap reveal">
+        <h2 class="label"><span>/</span> education</h2>
+        <div class="edu">
+          <div>
+            <p class="when">08/2024 — PRESENT</p>
+            <h3>B.Sc. Information Systems</h3>
+            <p>Universitas Multimedia Nusantara, Tangerang, Banten</p>
+          </div>
+          <div>
+            <p class="when">02/2021 — 06/2024</p>
+            <h3>Senior High School (Science Track)</h3>
+            <p>SMA Sint Carolus Bengkulu, Bengkulu</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <ul class="social">
+      <li><a class="icon-btn" href="https://instagram.com/malgnn._" target="_blank" rel="noopener" aria-label="Instagram" data-tip="Instagram"><svg class="i"><use href="#ic-instagram"/></svg></a></li>
+      <li><a class="icon-btn" href="https://wa.me/6285369224267" target="_blank" rel="noopener" aria-label="WhatsApp" data-tip="WhatsApp"><svg class="i"><use href="#ic-whatsapp"/></svg></a></li>
+      <li><a class="icon-btn" href="https://www.linkedin.com/in/malvin-gunawan-360a05324" target="_blank" rel="noopener" aria-label="LinkedIn" data-tip="LinkedIn"><svg class="i"><use href="#ic-linkedin"/></svg></a></li>
+      <li><a class="icon-btn" href="cv-malvin-gunawan.pdf" download aria-label="Download CV" data-tip="Download CV"><svg class="i"><use href="#ic-doc"/></svg></a></li>
+    </ul>
+    <p>Designed and built by Malvin Gunawan · 2026</p>
+  </footer>
+
+  <!-- ANIMASI PERGANTIAN SIANG / MALAM (logika di sky.js) -->
+  <div class="sky" id="sky" aria-hidden="true">
+    <div class="sky__day"></div>
+    <div class="sky__night"></div>
+    <div class="sky__stars"></div>
+    <div class="sky__rotor sky__rotor--moon"><div class="moon"></div></div>
+    <div class="sky__rotor sky__rotor--sun"><div class="sun"></div></div>
+    <div class="sky__ground sky__ground--night"></div>
+    <div class="sky__ground sky__ground--day"></div>
+  </div>
+
+  <script src="foto-data.js"></script>
+  <script src="sky.js"></script>
+  <script>
+    // Typing effect for the name
+    (function () {
+      var el = document.getElementById('typed'), full = el.textContent, i = 0;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      el.textContent = '';
+      (function step() { el.textContent = full.slice(0, ++i); if (i < full.length) setTimeout(step, 140); })();
+    })();
+
+    // Tab pengalaman (mendukung tombol panah)
+    (function () {
+      var tabs = [].slice.call(document.querySelectorAll('.tab'));
+      function pick(i) {
+        tabs.forEach(function (t, k) {
+          var on = k === i;
+          t.setAttribute('aria-selected', on);
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+        tabs[i].focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { pick(i); });
+        t.addEventListener('keydown', function (e) {
+          var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length); }
+        });
+      });
+    })();
+
+    // Muncul saat digulir
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+      }, { threshold: 0.12 });
+      els.forEach(function (e) { io.observe(e); });
+    })();
+
+    // Titik-titik: membentuk foto.jpg bila ada, kalau tidak membentuk inisial MG
+    (function () {
+      var cv = document.getElementById('dots'), ctx = cv.getContext('2d');
+      var W = cv.width, H = cv.height, STEP = 8;
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var pts = [], mouse = { x: -999, y: -999 }, t0 = 0;
+
+      function build(draw) {
+        var off = document.createElement('canvas'); off.width = W; off.height = H;
+        var o = off.getContext('2d', { willReadFrequently: true });
+        draw(o);
+        var data;
+        try { data = o.getImageData(0, 0, W, H).data; } catch (e) { return false; }
+        pts = [];
+        for (var y = STEP / 2; y < H; y += STEP) {
+          for (var x = STEP / 2; x < W; x += STEP) {
+            var k = ((y | 0) * W + (x | 0)) * 4;
+            var lum = (data[k] + data[k + 1] + data[k + 2]) / 765;
+            if (data[k + 3] > 40 && lum > 0.06) pts.push({ x: x, y: y, ox: x, oy: y, r: 0.8 + lum * 2.2, a: 0.25 + lum * 0.75 });
+          }
+        }
+        // rapikan: buang titik yang menyendiri (tanpa tetangga) agar tepi wajah bersih
+        var on = {}; pts.forEach(function (q) { if (q.g >= q.bx) on[q.gy * 1000 + q.gx] = 1; });
+        pts = pts.filter(function (q) {
+          if (q.g < q.bx) return true;
+          for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if ((a || b) && on[(q.gy + a) * 1000 + q.gx + b]) return true;
+          return false;
+        });
+        return pts.length > 0;
+      }
+      // Foto dari foto-data.js (grid abu-abu 80x80); tidak butuh membaca gambar, jadi aman dibuka dari file lokal
+      var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];   // pola titik hitam-putih (halftone)
+      function fromGrid() {
+        var F = window.FOTO; if (!F) return false;
+        var cell = W / F.n; pts = [];
+        for (var gy = 0; gy < F.n; gy++) {
+          for (var gx = 0; gx < F.n; gx++) {
+            var v = parseInt(F.d.substr((gy * F.n + gx) * 2, 2), 16) / 255, raw = v;
+            v = Math.min(1, Math.pow(v, 1.1) * 1.6);                          // wajah terang jadi titik rapat, hoodie gelap jadi renggang
+            var ex = (gx + 0.5) / F.n - 0.5, ey = (gy + 0.5) / F.n - 0.5, ed = Math.sqrt(ex * ex * 1.25 + ey * ey * 0.85) / 0.5;
+            var fade = Math.max(0, Math.min(1, (1 - ed) * 4)); v *= fade;    // pudar ke tepi agar latar tidak mengganggu
+            if (v < 0.12) continue;
+            var x = (gx + 0.5) * cell, y = (gy + 0.5) * cell;
+            pts.push({ x: x, y: y, ox: x, oy: y, r: 0.5 + v * 2.3, a: 0.45 + v * 0.55, g: Math.max(0, Math.min(1, (raw - 0.22) / 0.45)) * fade, bx: BAYER[(gy % 4) * 4 + (gx % 4)] / 16 + 0.03, gx: gx, gy: gy });
+          }
+        }
+        return pts.length > 0;
+      }
+      function monogram(o) {
+        o.fillStyle = '#000'; o.fillRect(0, 0, W, H);
+        o.fillStyle = '#fff'; o.font = '700 300px Georgia, serif';
+        o.textAlign = 'center'; o.textBaseline = 'middle';
+        o.fillText('MG', W / 2, H / 2 + 16);
+      }
+      function color() { return getComputedStyle(document.documentElement).getPropertyValue('--dot').trim(); }
+
+      function frame(ts) {
+        t0 = ts / 1000;
+        ctx.clearRect(0, 0, W, H);
+        var c = color(), light = document.documentElement.getAttribute("data-theme") === "light";
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          var wx = reduce ? 0 : Math.sin(t0 * 1.4 + p.oy * 0.04) * 1.6;
+          var wy = reduce ? 0 : Math.cos(t0 * 1.2 + p.ox * 0.04) * 1.6;
+          var dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.sqrt(dx * dx + dy * dy);
+          var tx = p.ox + wx, ty = p.oy + wy;
+          if (d < 60) { var f = (70 - d) / 70; tx += dx / (d || 1) * f * 26; ty += dy / (d || 1) * f * 26; }
+          p.x += (tx - p.x) * 0.12; p.y += (ty - p.y) * 0.12;
+          if (p.g < p.bx) continue;
+          ctx.fillStyle = light ? '#0b0b0b' : 'rgb(' + c + ')';
+          ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      cv.addEventListener('pointermove', function (e) {
+        var r = cv.getBoundingClientRect();
+        mouse.x = (e.clientX - r.left) * W / r.width; mouse.y = (e.clientY - r.top) * H / r.height;
+      });
+      cv.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
+
+      function start() { requestAnimationFrame(frame); }
+      if (fromGrid()) { start(); return; }
+      var img = new Image();
+      img.onload = function () {
+        var ok = build(function (o) {
+          o.fillStyle = '#000'; o.fillRect(0, 0, W, H);
+          var s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
+          o.filter = 'grayscale(1) contrast(1.3)';
+          o.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+        });
+        if (!ok) build(monogram);
+        start();
+      };
+      img.onerror = function () { build(monogram); start(); };
+      img.src = 'foto.jpg';
+    })();
+  </script>
+  <script src="game.js"></script>
+</body>
+</html>

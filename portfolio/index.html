@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malvin Gunawan — Portofolio</title>
+  <meta name="description" content="Portofolio Malvin Gunawan, mahasiswa Sistem Informasi Universitas Multimedia Nusantara.">
+
+  <!-- Terapkan tema tersimpan sebelum halaman tampil (mencegah kedip) -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- KUMPULAN IKON (dipakai ulang lewat <use>) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="ic-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+    <symbol id="ic-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13a2.5 2.5 0 0 1 5 0v3"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 20v-8M10 20V5M16 20v-6M2 20h20"/></symbol>
+    <symbol id="ic-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="ic-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4.5 2 4.5 4.5"/></symbol>
+    <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="ic-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="ic-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+    <symbol id="ic-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="ic-trend" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></symbol>
+    <symbol id="ic-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="ic-brush" viewBox="0 0 24 24"><path d="M4 20c3 0 5-1 5-4a3 3 0 0 0-3-3c-3 0-2 4-2 7zM9 13l9-9 3 3-9 9"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="ic-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="ic-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
+  </svg>
+
+  <!-- NAVIGASI -->
+  <header class="nav">
+    <a href="#beranda" class="brand">
+      <span class="brand__mark">MG</span>
+      <span class="brand__text">
+        <strong>Malvin Gunawan</strong>
+        <small>Sistem Informasi · UMN '24</small>
+      </span>
+    </a>
+
+    <nav class="nav__links" aria-label="Navigasi utama">
+      <a href="#pengalaman">Pengalaman</a>
+      <a href="#proyek">Proyek</a>
+      <a href="#keahlian">Keahlian</a>
+      <a href="#pendidikan">Pendidikan</a>
+    </nav>
+
+    <div class="nav__end">
+      <span class="status"><i></i>Terbuka untuk magang</span>
+      <button class="icon-btn icon-btn--sm theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema terang/gelap">
+        <svg class="i i--sun"><use href="#ic-sun"/></svg>
+        <svg class="i i--moon"><use href="#ic-moon"/></svg>
+      </button>
+      <a href="#kontak" class="btn btn--sm">Hubungi saya</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- BERANDA -->
+    <section class="hero" id="beranda">
+      <div class="wrap hero__grid">
+
+        <div class="hero__text">
+          <p class="chip chip--outline">Mahasiswa Sistem Informasi</p>
+          <h1>Halo, saya <em>Malvin Gunawan.</em></h1>
+          <p class="hero__lead">
+            Tertarik pada teknologi, data, dan inovasi. Terbiasa memimpin tim,
+            menjalankan acara, dan menyelesaikan masalah di lapangan.
+          </p>
+
+          <div class="hero__actions">
+            <a href="#pengalaman" class="btn btn--light">Lihat pengalaman</a>
+            <div class="hero__icons">
+              <a class="icon-btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=malving2020@gmail.com" data-tip="Email" aria-label="Email">
+                <svg class="i"><use href="#ic-mail"/></svg>
+              </a>
+              <a class="icon-btn" href="https://www.linkedin.com/in/malvin-gunawan-360a05324" target="_blank" rel="noopener" data-tip="LinkedIn" aria-label="LinkedIn">
+                <svg class="i"><use href="#ic-linkedin"/></svg>
+              </a>
+              <a class="icon-btn" href="cv-malvin-gunawan.pdf" download data-tip="Unduh CV" aria-label="Unduh CV">
+                <svg class="i"><use href="#ic-download"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <ul class="chips">
+            <li class="chip">Tableau</li>
+            <li class="chip">SQL</li>
+            <li class="chip">Machine Learning</li>
+            <li class="chip">Koordinasi Tim</li>
+          </ul>
+        </div>
+
+        <div class="hero__visual">
+          <div class="portrait" role="img" aria-label="Tempat foto profil">
+            <!-- GANTI: <img src="foto.jpg" alt="Foto Malvin Gunawan"> -->
+            <span>MG</span>
+          </div>
+          <div class="float float--a"><small>2026</small><strong>PIC Coordinator</strong><span>D'information System</span></div>
+          <div class="float float--b"><small>2026</small><strong>Staff Maintenance</strong><span>UMN Radio</span></div>
+          <div class="float float--c"><small>2026</small><strong>Staff</strong><span>The Kriuk</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PENGALAMAN -->
+    <section class="dark" id="pengalaman">
+      <div class="wrap">
+        <p class="label">Pengalaman</p>
+        <h2 class="title">Organisasi &amp; pekerjaan</h2>
+        <p class="sub">Kepanitiaan, kepemimpinan di acara, perawatan perangkat, dan pelayanan pelanggan.</p>
+
+        <!-- TAMBAHKAN pengalaman lain dari LinkedIn dengan menyalin salah satu <article class="card"> -->
+        <div class="cards">
+
+          <article class="card card--wide">
+            <div class="ico"><svg class="i"><use href="#ic-flag"/></svg></div>
+            <header class="card__head">
+              <span class="card__date">01/2026 — 11/2026</span>
+              <span class="chip chip--outline">Kepemimpinan</span>
+            </header>
+            <h3>Person in Charge Coordinator</h3>
+            <p class="card__org">D'information System Community Outbound · DISCO XIII, "Beda Orbit, Satu Titik Temu"</p>
+            <ul class="points">
+              <li>Mengoordinasikan anggota panitia, membagi tugas, dan memantau kinerja tim selama persiapan hingga pelaksanaan acara.</li>
+              <li>Mengelola operasional acara, mengawasi peserta, dan berkolaborasi dengan divisi lain agar acara berjalan lancar dan tepat waktu.</li>
+              <li>Menangani kendala operasional dan situasi tak terduga selama acara.</li>
+            </ul>
+            <ul class="chips chips--wrap">
+              <li class="chip">Manajemen waktu</li>
+              <li class="chip">Kepemimpinan</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="ico"><svg class="i"><use href="#ic-wrench"/></svg></div>
+            <header class="card__head">
+              <span class="card__date">03/2026 — Sekarang</span>
+              <span class="chip chip--outline">Teknis · Kontrak</span>
+            </header>
+            <h3>Staff Maintenance</h3>
+            <p class="card__org">UMN Radio</p>
+            <ul class="points">
+              <li>Merawat dan memeriksa peralatan serta fasilitas radio agar siap digunakan.</li>
+              <li>Melakukan perawatan rutin dan pemecahan masalah saat peralatan bermasalah.</li>
+            </ul>
+            <ul class="chips chips--wrap">
+              <li class="chip">Manajemen waktu</li>
+              <li class="chip">Kerja tim</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="ico"><svg class="i"><use href="#ic-bag"/></svg></div>
+            <header class="card__head">
+              <span class="card__date">02/2026 — 05/2026</span>
+              <span class="chip chip--outline">Layanan · Paruh waktu</span>
+            </header>
+            <h3>Staff</h3>
+            <p class="card__org">Ayam Geprek The Kriuk, Gading Serpong</p>
+            <ul class="points">
+              <li>Melayani pelanggan serta menangani pesanan, pertanyaan, dan keluhan.</li>
+              <li>Mengoperasikan kasir, mengelola persediaan, dan menjaga kebersihan tempat kerja.</li>
+            </ul>
+            <ul class="chips chips--wrap">
+              <li class="chip">Layanan pelanggan</li>
+              <li class="chip">Bartending</li>
+            </ul>
+          </article>
+
+        </div>
+
+        <div class="more">
+          <button class="btn btn--line" type="button" id="openAll" aria-haspopup="dialog">Lihat semua (6)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROYEK (tempat disiapkan, link menyusul) -->
+    <section class="navy" id="proyek">
+      <div class="wrap">
+        <p class="label">Proyek</p>
+        <h2 class="title">Karya terpilih</h2>
+        <p class="sub">Tempat untuk proyek sistem informasi, dashboard Tableau, dan karya lainnya.</p>
+
+        <div class="cards cards--3">
+          <article class="card card--ghost">
+            <div class="ico"><svg class="i"><use href="#ic-chart"/></svg></div>
+            <span class="card__date">Segera hadir</span>
+            <h3>Judul Proyek</h3>
+            <p>Deskripsi singkat masalah, peran, dan hasil.</p>
+            <p class="card__tags">Tableau · Alat</p>
+            <div class="card__links">
+              <!-- GANTI: link demo & repositori -->
+              <a href="#">Demo</a>
+              <a href="#">Source code</a>
+            </div>
+          </article>
+          <article class="card card--ghost">
+            <div class="ico"><svg class="i"><use href="#ic-db"/></svg></div>
+            <span class="card__date">Segera hadir</span>
+            <h3>Judul Proyek</h3>
+            <p>Deskripsi singkat masalah, peran, dan hasil.</p>
+            <p class="card__tags">Teknologi · Alat</p>
+            <div class="card__links">
+              <a href="#">Demo</a>
+              <a href="#">Source code</a>
+            </div>
+          </article>
+          <article class="card card--ghost">
+            <div class="ico"><svg class="i"><use href="#ic-bulb"/></svg></div>
+            <span class="card__date">Segera hadir</span>
+            <h3>Judul Proyek</h3>
+            <p>Deskripsi singkat masalah, peran, dan hasil.</p>
+            <p class="card__tags">Teknologi · Alat</p>
+            <div class="card__links">
+              <a href="#">Demo</a>
+              <a href="#">Source code</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEAHLIAN -->
+    <section class="dark" id="keahlian">
+      <div class="wrap">
+        <p class="label">Keahlian</p>
+        <h2 class="title">Bidang yang saya kuasai</h2>
+        <p class="sub">Dari pemrograman dan analisis data sampai memimpin tim di lapangan.</p>
+
+        <!-- Logo disimpan di folder icons/ (sumber: Devicon dan Simple Icons).
+             Tambah ikon baru dengan menyalin satu <li class="tool"> dan mengganti data-name serta alamat gambarnya. -->
+        <p class="group">Keahlian teknis &amp; tools</p>
+        <ul class="tools">
+          <li class="tool" data-name="Tableau" tabindex="0">
+            <img src="icons/tableau.svg" alt="Tableau" loading="lazy">
+          </li>
+          <li class="tool" data-name="SQL" tabindex="0">
+            <img src="icons/mysql.svg" alt="SQL" loading="lazy">
+          </li>
+          <li class="tool" data-name="RStudio" tabindex="0">
+            <img src="icons/rstudio.svg" alt="RStudio" loading="lazy">
+          </li>
+          <li class="tool" data-name="Machine Learning" tabindex="0">
+            <img src="icons/scikitlearn.svg" alt="Machine Learning" loading="lazy">
+          </li>
+          <li class="tool" data-name="Deep Learning" tabindex="0">
+            <img src="icons/tensorflow.svg" alt="Deep Learning" loading="lazy">
+          </li>
+          <li class="tool" data-name="Java" tabindex="0">
+            <img src="icons/java.svg" alt="Java" loading="lazy">
+          </li>
+          <li class="tool" data-name="HTML5" tabindex="0">
+            <img src="icons/html5.svg" alt="HTML5" loading="lazy">
+          </li>
+          <li class="tool" data-name="CSS3" tabindex="0">
+            <img src="icons/css3.svg" alt="CSS3" loading="lazy">
+          </li>
+          <li class="tool" data-name="Claude" tabindex="0">
+            <img src="icons/claude.svg" alt="Claude" loading="lazy">
+          </li>
+          <li class="tool" data-name="ChatGPT" tabindex="0">
+            <img src="icons/openai.svg" alt="ChatGPT" loading="lazy">
+          </li>
+        </ul>
+
+        <p class="group">Soft skill &amp; bahasa</p>
+        <div class="cards cards--2">
+          <div class="card">
+            <div class="ico"><svg class="i"><use href="#ic-users"/></svg></div>
+            <h3>Soft skill</h3>
+            <ul class="chips chips--wrap">
+              <li class="chip">Kepemimpinan</li>
+              <li class="chip">Team coordination</li>
+              <li class="chip">Kerja tim</li>
+              <li class="chip">Manajemen waktu</li>
+              <li class="chip">Pemecah masalah</li>
+              <li class="chip">Mudah beradaptasi</li>
+              <li class="chip">Komunikasi</li>
+              <li class="chip">Komunikasi interpersonal</li>
+              <li class="chip">Public speaking</li>
+              <li class="chip">Pementoran</li>
+              <li class="chip">Layanan pelanggan</li>
+              <li class="chip">Bartending</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="ico"><svg class="i"><use href="#ic-chat"/></svg></div>
+            <h3>Bahasa</h3>
+            <ul class="chips chips--wrap">
+              <li class="chip">Indonesia</li>
+              <li class="chip">Inggris</li>
+              <li class="chip">Prancis</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENDIDIKAN -->
+    <section class="navy" id="pendidikan">
+      <div class="wrap">
+        <p class="label">Pendidikan</p>
+        <h2 class="title">Riwayat pendidikan</h2>
+
+        <div class="cards cards--2">
+          <article class="card">
+            <span class="card__date">08/2024 — Sekarang</span>
+            <h3>S1 Sistem Informasi</h3>
+            <p class="card__org">Universitas Multimedia Nusantara, Tangerang, Banten</p>
+          </article>
+          <article class="card">
+            <span class="card__date">02/2021 — 06/2024</span>
+            <h3>SMA MIPA</h3>
+            <p class="card__org">SMA Sint Carolus Bengkulu, Bengkulu</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTAK -->
+    <section class="dark" id="kontak">
+      <div class="wrap">
+        <div class="cta">
+          <p class="label">Kontak</p>
+          <h2 class="title">Mari berdiskusi atau bekerja sama.</h2>
+          <p>Terbuka untuk magang, kolaborasi, dan obrolan seputar sistem informasi.</p>
+          <div class="cta__actions">
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=malving2020@gmail.com" class="btn btn--cta">Kirim email</a>
+            <div class="cta__icons">
+              <a class="icon-btn" href="https://www.linkedin.com/in/malvin-gunawan-360a05324" target="_blank" rel="noopener" data-tip="LinkedIn" aria-label="LinkedIn">
+                <svg class="i"><use href="#ic-linkedin"/></svg>
+              </a>
+              <a class="icon-btn" href="cv-malvin-gunawan.pdf" download data-tip="Unduh CV" aria-label="Unduh CV">
+                <svg class="i"><use href="#ic-download"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>&copy; 2026 Malvin Gunawan</span>
+      <a href="#beranda">Kembali ke atas</a>
+    </div>
+  </footer>
+
+  <!-- ANIMASI PERGANTIAN SIANG / MALAM -->
+  <div class="sky" id="sky" aria-hidden="true">
+    <div class="sky__day"></div>
+    <div class="sky__night"></div>
+    <div class="sky__stars"></div>
+    <div class="sky__rotor sky__rotor--moon"><div class="moon"></div></div>
+    <div class="sky__rotor sky__rotor--sun"><div class="sun"></div></div>
+    <div class="sky__ground sky__ground--night"></div>
+    <div class="sky__ground sky__ground--day"></div>
+  </div>
+
+  <!-- POP UP: SEMUA PENGALAMAN -->
+  <dialog class="modal" id="allExp" aria-labelledby="allExpTitle">
+    <div class="modal__box">
+      <header class="modal__head">
+        <div>
+          <p class="label">Pengalaman</p>
+          <h2 class="title" id="allExpTitle">Semua pengalaman organisasi</h2>
+        </div>
+        <button class="icon-btn icon-btn--sm" type="button" id="closeAll" aria-label="Tutup">
+          <svg class="i"><use href="#ic-close"/></svg>
+        </button>
+      </header>
+
+      <!-- Tambah pengalaman baru dengan menyalin satu <li class="row"> -->
+      <ul class="rows">
+        <li class="row">
+          <span class="row__date">01/2026 — 11/2026</span>
+          <div>
+            <h3>Person in Charge Coordinator</h3>
+            <p>D'information System Community Outbound · DISCO XIII</p>
+            <p class="row__tags">Kepemimpinan · Manajemen waktu</p>
+          </div>
+        </li>
+        <li class="row">
+          <span class="row__date">03/2026 — Sekarang</span>
+          <div>
+            <h3>Staff Maintenance</h3>
+            <p>UMN Radio · Kontrak</p>
+            <p class="row__tags">Manajemen waktu · Kerja tim</p>
+          </div>
+        </li>
+        <li class="row">
+          <span class="row__date">02/2026 — 10/2026</span>
+          <div>
+            <h3>RIELED (Perkap dan Keamanan)</h3>
+            <p>UMN Radioactive 2026</p>
+            <p class="row__tags">Mudah beradaptasi · Manajemen waktu</p>
+          </div>
+        </li>
+        <li class="row">
+          <span class="row__date">02/2026 — 05/2026</span>
+          <div>
+            <h3>Staff</h3>
+            <p>Ayam Geprek The Kriuk · Paruh waktu</p>
+            <p class="row__tags">Layanan pelanggan · Bartending</p>
+          </div>
+        </li>
+        <li class="row">
+          <span class="row__date">03/2025 — 10/2025</span>
+          <div>
+            <h3>Perlengkapan dan Keamanan</h3>
+            <p>ALIVE 11.0</p>
+            <p class="row__tags">Mudah beradaptasi · Manajemen waktu</p>
+          </div>
+        </li>
+        <li class="row">
+          <span class="row__date">03/2025 — 09/2025</span>
+          <div>
+            <h3>Person in Charge</h3>
+            <p>OMB UMN 2025 · Musiman</p>
+            <p class="row__tags">Kepemimpinan · Team coordination · Pementoran · Public speaking</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script>
+    // Pop up semua pengalaman
+    var dlg = document.getElementById('allExp');
+    document.getElementById('openAll').addEventListener('click', function () { dlg.showModal(); });
+    document.getElementById('closeAll').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  </script>
+
+  <script>
+    // Ganti tema terang/gelap dengan animasi matahari & bulan berputar 90 derajat
+    (function () {
+      var root  = document.documentElement;
+      var sky   = document.getElementById('sky');
+      var day   = sky.querySelector('.sky__day');
+      var stars = sky.querySelector('.sky__stars');
+      var sunRotor  = sky.querySelector('.sky__rotor--sun');
+      var moonRotor = sky.querySelector('.sky__rotor--moon');
+      var groundNight = sky.querySelector('.sky__ground--night');
+      var groundDay   = sky.querySelector('.sky__ground--day');
+      var busy = false;
+      var SPIN = 1400;   // lama putaran (ms)
+
+      // ---- Pemandangan: bukit, rumput, dan pohon (dibuat sekali, dua palet warna) ----
+      function rnd(i) { var x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }
+      function tri(cx, by, w, h, c) {
+        return '<path fill="' + c + '" d="M' + (cx - w / 2) + ' ' + by + ' L' + cx + ' ' + (by - h) + ' L' + (cx + w / 2) + ' ' + by + 'Z"/>';
+      }
+      function pine(x, y, h, c, t) {
+        var w = h * 0.46;
+        return '<rect x="' + (x - h * 0.04) + '" y="' + (y - h * 0.14) + '" width="' + (h * 0.08) + '" height="' + (h * 0.16) + '" fill="' + t + '"/>' +
+          tri(x, y - h * 0.1, w, h * 0.42, c) + tri(x, y - h * 0.36, w * 0.8, h * 0.4, c) + tri(x, y - h * 0.62, w * 0.6, h * 0.4, c);
+      }
+      function oak(x, y, h, c, t) {
+        var r = h * 0.28;
+        return '<path fill="' + t + '" d="M' + (x - h * 0.045) + ' ' + y + ' L' + (x - h * 0.03) + ' ' + (y - h * 0.5) + ' L' + (x + h * 0.03) + ' ' + (y - h * 0.5) + ' L' + (x + h * 0.045) + ' ' + y + 'Z"/>' +
+          '<circle cx="' + x + '" cy="' + (y - h * 0.72) + '" r="' + r + '" fill="' + c + '"/>' +
+          '<circle cx="' + (x - r * 0.85) + '" cy="' + (y - h * 0.56) + '" r="' + (r * 0.78) + '" fill="' + c + '"/>' +
+          '<circle cx="' + (x + r * 0.85) + '" cy="' + (y - h * 0.56) + '" r="' + (r * 0.78) + '" fill="' + c + '"/>';
+      }
+      function edge(x) { return 650 + 14 * Math.sin(x / 230) - 10 * Math.cos(x / 97); }
+
+      function scene(p) {
+        var s = '<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';
+        // bukit jauh + pinus kecil
+        s += '<path fill="' + p.far + '" d="M0 525 Q200 465 430 505 T830 498 T1240 485 T1600 512 V1000 H0Z"/>';
+        [[110, 505, 110], [190, 492, 90], [1330, 488, 100], [1415, 500, 120], [1510, 494, 95], [690, 497, 70], [905, 496, 80]]
+          .forEach(function (t) { s += pine(t[0], t[1], t[2], p.treeFar, p.trunk); });
+        // bukit tengah + pohon
+        s += '<path fill="' + p.mid + '" d="M0 575 Q300 525 620 560 T1220 552 T1600 570 V1000 H0Z"/>';
+        s += pine(300, 575, 200, p.treeMid, p.trunk) + oak(470, 580, 190, p.treeMid, p.trunk) +
+             pine(640, 572, 170, p.treeMid, p.trunk) + pine(830, 566, 130, p.treeMid, p.trunk) +
+             oak(990, 570, 200, p.treeMid, p.trunk) + pine(1140, 566, 210, p.treeMid, p.trunk);
+        // tanah depan
+        var d = 'M0 ' + edge(0);
+        for (var x = 20; x <= 1600; x += 20) d += ' L' + x + ' ' + edge(x).toFixed(1);
+        d += ' V1000 H0Z';
+        s += '<path fill="' + p.front + '" d="' + d + '"/>';
+        // rumput di tepi tanah depan
+        for (var gx = 0; gx <= 1600; gx += 9) {
+          var y = edge(gx), h = 18 + rnd(gx) * 34, lean = (rnd(gx + 3) - 0.5) * 14;
+          s += '<path fill="' + p.grass + '" d="M' + gx + ' ' + (y + 6) + ' Q' + (gx + lean / 2) + ' ' + (y - h * 0.6) + ' ' + (gx + lean) + ' ' + (y - h) +
+               ' Q' + (gx + 4 + lean / 2) + ' ' + (y - h * 0.35) + ' ' + (gx + 8) + ' ' + (y + 6) + 'Z"/>';
+        }
+        // pohon besar di depan
+        s += pine(70, 740, 470, p.treeFront, p.trunk) + oak(1500, 745, 430, p.treeFront, p.trunk) +
+             pine(1330, 735, 300, p.treeFront, p.trunk) + oak(230, 735, 250, p.treeFront, p.trunk);
+        // rumput tinggi di depan
+        for (var fx = 0; fx <= 1600; fx += 14) {
+          var fy = 905 + rnd(fx + 9) * 18, fh = 30 + rnd(fx + 5) * 50, fl = (rnd(fx + 1) - 0.5) * 20;
+          s += '<path fill="' + p.grassFront + '" d="M' + fx + ' 1000 L' + fx + ' ' + fy + ' Q' + (fx + fl / 2) + ' ' + (fy - fh * 0.5) + ' ' + (fx + fl) + ' ' + (fy - fh) +
+               ' Q' + (fx + 8 + fl / 2) + ' ' + (fy - fh * 0.3) + ' ' + (fx + 12) + ' ' + fy + ' L' + (fx + 12) + ' 1000Z"/>';
+        }
+        return s + '</svg>';
+      }
+
+      groundNight.innerHTML = scene({
+        far: '#0e1c42', mid: '#0a1634', front: '#070f26', grass: '#0b1a3c', grassFront: '#050b1d',
+        treeFar: '#0a1636', treeMid: '#070f2a', treeFront: '#050b1f', trunk: '#04081a'
+      });
+      groundDay.innerHTML = scene({
+        far: '#a9c98f', mid: '#86b672', front: '#5f9a58', grass: '#6aa862', grassFront: '#3f7f43',
+        treeFar: '#7fae6c', treeMid: '#58934f', treeFront: '#3a7a3f', trunk: '#6b4a2f'
+      });
+
+      function setTheme(t) {
+        root.setAttribute('data-theme', t);
+        try { localStorage.setItem('theme', t); } catch (e) {}
+      }
+
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        if (busy) return;
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !sky.animate) { setTheme(next); return; }
+
+        busy = true;
+        var toDay = next === 'light';
+        // Sudut 0 = puncak langit, 90 = masuk sepenuhnya di sisi kanan, -90 = menunggu di sisi kiri.
+        // Siang -> malam: matahari 0 -> 90 (masuk), bulan -90 -> 0 (naik ke posisi awal matahari)
+        // Malam -> siang: bulan 0 -> 90 (masuk), matahari -90 -> 0 (naik ke posisi awal bulan)
+        var sunFrom  = toDay ? -90 : 0,  sunTo  = toDay ? 0 : 90;
+        var moonFrom = toDay ? 0 : -90,  moonTo = toDay ? 90 : 0;
+        function spin(a) { return 'rotate(' + a + 'deg)'; }
+        var anims = [];
+
+        // Setel kondisi awal SEBELUM layar muncul, supaya tidak ada kilasan adegan lain
+        sunRotor.style.transform = spin(sunFrom);
+        moonRotor.style.transform = spin(moonFrom);
+        day.style.opacity = toDay ? 0 : 1;
+        stars.style.opacity = toDay ? 1 : 0;
+        groundDay.style.opacity = toDay ? 0 : 1;
+
+        sky.classList.add('on');
+        var o = { duration: SPIN, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' };
+        anims.push(
+          sky.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: 'forwards' }),
+          sunRotor.animate([{ transform: spin(sunFrom) }, { transform: spin(sunTo) }], o),
+          moonRotor.animate([{ transform: spin(moonFrom) }, { transform: spin(moonTo) }], o),
+          day.animate([{ opacity: toDay ? 0 : 1 }, { opacity: toDay ? 1 : 0 }], o),
+          stars.animate([{ opacity: toDay ? 1 : 0 }, { opacity: toDay ? 0 : 1 }], o),
+          groundDay.animate([{ opacity: toDay ? 0 : 1 }, { opacity: toDay ? 1 : 0 }], o)
+        );
+
+        // Tema asli diganti saat layar sudah tertutup penuh
+        setTimeout(function () { setTheme(next); }, SPIN * 0.5);
+
+        // Layar memudar tepat ketika putaran selesai (tanpa jeda)
+        setTimeout(function () {
+          var fadeOut = sky.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' });
+          anims.push(fadeOut);
+          fadeOut.onfinish = function () {
+            sky.classList.remove('on');
+            anims.forEach(function (a) { a.cancel(); });
+            busy = false;
+          };
+        }, SPIN - 100);
+      });
+    })();
+  </script>
+</body>
+</html>
