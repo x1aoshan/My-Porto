@@ -16,8 +16,8 @@
   var overText = document.getElementById('overText');
   var retry = document.getElementById('retry');
   /* ---------- Sprite piksel ----------
-     Karakter bergaya hantu ungu-biru bertelinga runcing dengan seringai lebar (terinspirasi Gengar,
-     gambar piksel buatan sendiri). K garis, B badan, L ungu muda, R mata merah, W/G gigi.
+     Karakter asli: hantu ungu bertelinga bulat, mata besar, pipi merah muda, senyum bertaring kecil.
+     K garis, B badan, L ungu muda (telinga), R pipi, W putih mata/taring.
      Musuh: E merah, e merah tua, Y tanduk. */
   var PAL = { K: '#1b1530', B: '#7b80c4', L: '#b6a8e6', R: '#e8645c', W: '#ffffff', G: '#cfcfcf',
               E: '#e5484d', e: '#8f1d2c', Y: '#f2a93b' };
@@ -152,43 +152,88 @@
     plats = [];
     var ko = keepOut();
     var para = ko[ko.length - 1];
-    var floorY = Math.min(H - 6, para ? para.b - 2 : H - 70);   // garis lurus tepat di bawah paragraf
+    var face = ko[0], mobile = W < 720 && matchMedia('(pointer: coarse)').matches;
+    // PC: garis lantai tepat di bawah paragraf. HP: memakai ruang tombol "Say hi!" (tata letak tidak berubah),
+    // cukup untuk satu papan di antara paragraf dan lantai, joystick di bawah lantai
+    var floorY = mobile && para ? Math.min(para.b + 80, H - 96) : Math.min(H - 6, para ? para.b - 2 : H - 70);
     floorSolid = { x: -20, y: floorY, w: W + 40, row: 0, solid: true };
     plats.push(floorSolid);
 
-    var top = 150, rowGap = 92, rows = [];
-    for (var y = floorY - rowGap; y > top; y -= rowGap) rows.push(y);
+    // PC: papan di sekeliling wajah (menghindari wajah & tulisan). HP: papan hanya di bawah wajah, lebih rapat
+    var top = mobile && face ? face.b + 18 : 150, rowGap = mobile ? 78 : 92, rows = [];
+    var perRow = mobile ? 3 : Math.ceil(W / 330) * 2, minW = mobile ? 66 : 80, maxW = mobile ? 100 : 130, sep = mobile ? 34 : 50;
+    if (mobile && para) rows.push(floorY - Math.max(46, (floorY - para.b) * 0.6));   // HP: satu baris papan saja di bawah tulisan
+    else for (var y = floorY - rowGap; y > top; y -= rowGap) rows.push(y);
     function place(zones) {
       plats = [floorSolid];
       rows.forEach(function (ry, ri) {
         var placed = [];
-        for (var tries = 0; tries < 30 && placed.length < Math.ceil(W / 330) * 2; tries++) {
-          var w = rand(80, 130), x = rand(8, Math.max(9, W - w - 8)), y2 = ry + rand(-10, 10);
+        var cap = mobile && ri === 0 ? 1 : perRow;               // HP: baris papan paling bawah cukup satu
+        for (var tries = 0; tries < 40 && placed.length < cap; tries++) {
+          var w = rand(minW, maxW), x = rand(8, Math.max(9, W - w - 8)), y2 = ry + rand(-10, 10);
           var bad = zones.some(function (k) { return x + w > k.l && x < k.r && y2 > k.t - 6 && y2 < k.b + 6; })
-                 || placed.some(function (q) { return x < q.x + q.w + 50 && x + w > q.x - 50; });
+                 || placed.some(function (q) { return x < q.x + q.w + sep && x + w > q.x - sep; });
           if (!bad) { var pl = { x: x, y: y2, w: w, row: ri + 1 }; placed.push(pl); plats.push(pl); }
         }
       });
     }
     place(ko);                                   // utamanya: jangan menutup wajah dan tulisan
-    if (plats.length < 5) place(ko.slice(0, 1)); // layar sempit: hanya wajah yang dilindungi
-    if (plats.length < 5) place([]);
+    if (!mobile && plats.length < 5) place(ko.slice(0, 1));
+    if (!mobile && plats.length < 5) place([]);   // HP: tulisan tetap bebas papan (tangga ada di tepi)
+
+    // HP: papan sempit di kiri dan kanan wajah, mengikuti lengkung tepi titik-titik agar tidak menutupi wajah
+    var ew = 14 * SCALE, eh = 12 * SCALE, perch = null;
+    if (mobile && face) {
+      var cl = face.l + 14, cw = face.r - face.l - 28, ct = face.t + 12, ch = face.b - face.t - 24, cx = cl + cw / 2;
+      var half = function (yy) { var ey = (yy - ct) / ch - 0.5; return Math.sqrt(Math.max(0, (0.25 - ey * ey * 0.85) / 1.25)) * cw; };
+      var headY = ct + ch * 0.36;
+      // Mulai dari atas papan tertinggi di bawah tulisan, naik terus seperti tangga di tepi kiri-kanan layar
+      var lowest = floorY;
+      plats.forEach(function (q) { if (!q.solid) lowest = Math.min(lowest, q.y); });
+      var occ = function (yy, s) {                                  // rentang yang terpakai wajah/tulisan di ketinggian yy
+        if (yy > ct && yy < ct + ch) { var h = half(yy) + 6; s.L = Math.min(s.L, cx - h); s.R = Math.max(s.R, cx + h); }
+        ko.slice(1).forEach(function (k) { if (yy > k.t && yy < k.b) { s.L = Math.min(s.L, k.l + 8); s.R = Math.max(s.R, k.r - 8); } });
+      };
+      for (var sy = lowest - 74; sy > ct + 40; sy -= 74) {
+        var span = { L: cx, R: cx };
+        occ(sy, span); occ(sy - 40, span);                         // ruang berdiri di atas papan juga bebas
+        var lw = Math.min(90, Math.max(30, span.L - 12)), rw = Math.min(90, Math.max(30, W - 6 - span.R - 6));
+        var rx = W - 6 - rw;
+        var rp = { x: rx, y: sy, w: rw, row: 9 };
+        plats.push({ x: 6, y: sy, w: lw, row: 9 }, rp);
+        if (!perch || Math.abs(sy - headY) < Math.abs(perch.y - headY)) perch = rp;   // papan di samping kepala untuk musuh
+      }
+    }
 
     var ups = plats.filter(function (pl) { return !pl.solid; });
-    var ew = 14 * SCALE, eh = 12 * SCALE, ep = null;
-    ups.forEach(function (pl) {                      // musuh: papan tertinggi, paling kanan
-      if (!ep || pl.row > ep.row || (pl.row === ep.row && pl.x > ep.x)) ep = pl;
-    });
-    if (!ep) ep = floorSolid;
-    var ex = ep.solid ? W - ew - 24 : ep.x + ep.w - ew - 8;
-    if (!ep.solid) { ep.w = Math.max(ep.w, 100); }
-    enemy = { pl: ep, x: ex, y: ep.y - eh, w: ew, h: eh, anim: 0 };
+    if (mobile && face) {
+      if (perch) {
+        // HP: musuh berdiri di papan samping kanan kepala
+        enemy = { pl: perch, x: perch.x + perch.w - ew - 2, y: perch.y - eh, w: ew, h: eh, anim: 0 };
+      } else {
+        var fx = (face.l + face.r) / 2 + (face.r - face.l) * 0.08, fy = face.t + (face.b - face.t) * 0.36;
+        enemy = { pl: null, x: fx - ew / 2, y: fy - eh, w: ew, h: eh, anim: 0 };
+      }
+    } else {
+      var ep = null;
+      ups.forEach(function (pl) {                    // PC: papan tertinggi, paling kanan
+        if (!ep || pl.row > ep.row || (pl.row === ep.row && pl.x > ep.x)) ep = pl;
+      });
+      if (!ep) ep = floorSolid;
+      var ex = ep.solid ? W - ew - 24 : ep.x + ep.w - ew - 8;
+      if (!ep.solid) { ep.w = Math.max(ep.w, 100); }
+      enemy = { pl: ep, x: ex, y: ep.y - eh, w: ew, h: eh, anim: 0 };
+    }
 
-    var pool = ups.filter(function (pl) { return pl !== ep; });
+    // Sel otak di papan; kalau papannya kurang, sisanya di lantai
+    var pool = ups.filter(function (pl) { return pl !== enemy.pl; });
     pool.sort(function () { return Math.random() - 0.5; });
     cells = pool.slice(0, CELLS).map(function (pl) {
       return { x: pl.x + pl.w / 2, y: pl.y - 20, got: false, ph: Math.random() * 6 };
     });
+    for (var c = cells.length; c < CELLS; c++) {
+      cells.push({ x: W * (0.3 + 0.6 * (c - pool.length + 0.5) / (CELLS - pool.length)), y: floorY - 20, got: false, ph: Math.random() * 6 });
+    }
     total = cells.length;
   }
 
@@ -196,7 +241,7 @@
     size(); build();
     p = { w: 28, h: 32, x: 40, y: floorSolid.y - 32, vy: 0, vx: 0,
           ground: true, face: 'front', coyote: 0, buffer: 0, drop: 0 };
-    logs = []; parts = []; throwT = 1.4; got = 0; t = 0; burnT = 0; state = 'play';
+    logs = []; parts = []; throwT = 2.2; got = 0; t = 0; burnT = 0; state = 'play';
     over.hidden = true;
     updateHud();
   }
@@ -453,12 +498,16 @@
     btn.blur();
     cancelAnimationFrame(raf);
     if (v) {
-      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+      // PC: ke paling atas. HP: geser sampai lantai tepat di atas joystick
+      var touch = hero.clientWidth < 720 && matchMedia('(pointer: coarse)').matches;
+      var goal = touch ? Math.max(0, hero.offsetTop + hero.offsetHeight - window.innerHeight) : 0;
+      padGoal = goal; hero.classList.remove('pad-away');
+      if (Math.abs(window.scrollY - goal) > 2) window.scrollTo({ top: goal, behavior: 'smooth' });
       reset();
       last = performance.now();
       raf = requestAnimationFrame(loop);
     } else {
-      ctx.clearRect(0, 0, W, H);
+      setTimeout(function () { if (!on) ctx.clearRect(0, 0, W, H); }, 460);   // tunggu animasi memudar selesai
       over.hidden = true;
       for (var k in keys) keys[k] = false;
     }
@@ -509,6 +558,13 @@
       b.addEventListener(ev, function () { keys[k] = false; });
     });
   });
+
+  // HP: joystick disembunyikan saat halaman digulir ke bawah melewati area game
+  var padGoal = 0;
+  window.addEventListener('scroll', function () {
+    if (!on) return;
+    hero.classList.toggle('pad-away', window.scrollY > padGoal + 40);   // hilang begitu digulir ke bawah
+  }, { passive: true });
 
   // Hentikan sementara saat hero tidak terlihat
   if ('IntersectionObserver' in window) {

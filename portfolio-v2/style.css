@@ -227,13 +227,39 @@ section.s { padding: 5rem 0; }
 
 .pad { display: none; }
 @media (pointer: coarse) {
-  .hero.is-gaming .pad { position: absolute; bottom: 1rem; left: 0; right: 0; z-index: 5; display: flex; justify-content: center; gap: 1rem; }
-  .pad button {
-    width: 3.4rem; height: 3.4rem; border-radius: 50%; font-size: 1.1rem; touch-action: none;
-    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+  /* Joystick: kiri-kanan di sisi kiri (ibu jari kiri), lompat di sisi kanan (ibu jari kanan) */
+  .hero.is-gaming .pad {
+    position: absolute; bottom: max(1.2rem, env(safe-area-inset-bottom)); left: 1.2rem; right: 1.2rem; z-index: 5;
+    display: flex; align-items: center; gap: .8rem;
   }
+  .pad button {
+    width: 3.6rem; height: 3.6rem; border-radius: 50%; font-size: 1.1rem; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+    backdrop-filter: blur(4px);
+  }
+  .pad button:active { background: var(--accent); color: var(--bg); }
+  .pad button[data-k="down"] { margin-left: auto; }        /* ▼ dan ▲ berdampingan di kanan */
+  .pad button[data-k="jump"] { width: 4.4rem; height: 4.4rem; font-size: 1.3rem; }
+  .hero.is-gaming .pad { transition: opacity .25s; animation: rise .45s ease-out both; }
+  .hero.is-gaming.pad-away .pad { opacity: 0; pointer-events: none; }   /* hilang saat digulir ke bawah */
+  /* Tombol "Say hi!" memudar (ruangnya tetap ada) supaya foto dan tulisan tidak bergeser */
+  .hero__actions { transition: opacity .35s, visibility .35s; }
+  .hero.is-gaming .hero__actions { opacity: 0; visibility: hidden; }
 }
-@media (max-width: 720px) { .game-ui { top: 4.9rem; left: 1rem; } }
+/* Masuk game mode dengan halus: papan, musuh, dan karakter muncul perlahan */
+.game { transition: opacity .45s ease; opacity: 0; }
+.hero.is-gaming .game { opacity: 1; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .game, .hero__actions { transition: none; } .hero.is-gaming .pad { animation: none; } }
+@media (max-width: 720px) {
+  /* HP: tombol game mode, info, dan brain cells dibuat lebih kecil agar tidak mengganggu */
+  .game-ui { top: 4.7rem; left: .9rem; gap: .4rem; }
+  .game-btn { padding: .32rem .75rem; font-size: .62rem; letter-spacing: .1em; gap: .4rem; }
+  .game-btn__dot { width: .4rem; height: .4rem; }
+  .game-info { width: 1.45rem; height: 1.45rem; font-size: .75rem; }
+  .game-hud { font-size: .64rem; padding: .2rem .5rem; letter-spacing: .05em; }
+}
 
 /* ---------- Animasi pergantian siang / malam ---------- */
 .sky {
