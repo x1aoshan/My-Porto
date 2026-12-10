@@ -1,0 +1,10 @@
+# Ignore Oracle JDK
+oracleJdk-27/
+
+# Ignore Java compiled files
+*.class
+
+# Ignore build folders
+build/
+out/
+target/

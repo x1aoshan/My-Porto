@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel XYZ</title>
+<meta name="claude:search" content="Situs web hotel mewah fiktif Hotel XYZ untuk memesan kamar Reguler, Deluxe, atau Suite. Tamu melihat peta ketersediaan 43 kamar, mengisi formulir pemesanan yang menghitung total dan menawarkan upgrade, lalu menerima bukti transaksi. Ada riwayat pelanggan, layanan tambahan, undo, dan jadwal shift staf. Bergaya situs hotel bintang lima dengan warna perunggu, judul kapital berjarak, dan bilah pesan di bawah layar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+/* VOICE occasion: five-star city hotel, hushed and formal, in the manner of the reference site the user gave
+   IDEA a luxury hotel's own site: large interior image, bronze bar header, framed spaced-capital titles, booking bar fixed at the bottom
+   PICTURE an illustrated suite lounge at dusk filling the first screen; below it the live room map of all 43 rooms
+   COLOUR soft white ground, bronze #947755 for titles and bars, charcoal text, deep red cushions as the one accent
+   TYPE Marcellus spaced capitals + Jost
+   LAYOUT laptop: full-bleed picture, then centred framed title and facts; phone: same order, booking bar stays at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f8f8f8,#15110d);--paper:light-dark(#ffffff,#1e1813);--text:light-dark(#5b5b5b,#cfc5b8);--dark:light-dark(#3a3a3a,#efe6da);--head:light-dark(#86684a,#cfae84);--bronze:#947755;--bronze2:#7d6246;--line:light-dark(#e2dace,#3a3128);--off:light-dark(#e4dfd8,#2e2721);--red:#8e2b2b;--ok:light-dark(#2f6b45,#7cc79a);--bad:light-dark(#a3283a,#ff8f9c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 Jost,system-ui,sans-serif;font-weight:400;overflow-x:clip;padding-bottom:64px}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;text-transform:uppercase;letter-spacing:.1em;line-height:1.2;color:var(--head)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:20px;color:var(--dark);letter-spacing:.06em}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(48px,7vw,96px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+.center{text-align:center}
+.eyebrow{font:500 13px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--text);margin-top:10px}
+.lead{max-width:68ch;margin:18px auto 0;text-align:justify;text-align-last:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 26px;border:1px solid var(--bronze);background:var(--bronze);color:#fff;font:500 14px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
+.btn:hover{background:var(--bronze2);border-color:var(--bronze2)}
+.btn.line{background:transparent;color:var(--head)}
+.btn.line:hover{background:var(--bronze);color:#fff}
+.btn.small{min-height:40px;padding:0 18px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+/* header */
+.top{position:fixed;top:0;left:0;right:0;z-index:30;height:88px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-inline:max(4vw,16px);background:rgba(118,96,70,.78);backdrop-filter:blur(6px);color:#fff}
+.burger{appearance:none;background:none;border:0;cursor:pointer;width:46px;height:46px;display:grid;align-content:center;gap:8px;padding:0}
+.burger i{display:block;height:1px;background:#fff;width:38px}
+.logo{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#fff;line-height:1}
+.logo svg{width:38px;height:22px}
+.logo small{font:400 13px Marcellus,serif;letter-spacing:.3em;margin-top:2px}
+.logo b{font:400 30px Marcellus,serif;letter-spacing:.14em}
+.toplink{justify-self:end;color:#fff;text-decoration:none;font-size:17px;letter-spacing:.04em}
+.toplink:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:600px){.top{height:68px}.logo b{font-size:24px}.logo svg{display:none}.toplink{font-size:15px}html{scroll-padding-top:72px}}
+dialog.drawer{margin:0;height:100%;max-height:none;width:min(360px,86vw);border:0;padding:40px 32px;background:#2c241c;color:#f2e9dc}
+dialog.drawer::backdrop{background:#0008}
+.drawer nav{display:grid;gap:4px;margin-top:28px}
+.drawer nav a{font:400 20px Marcellus,serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:10px 0;border-bottom:1px solid #ffffff1f}
+.drawer nav a:hover{color:#d9bb90}
+.drawer .x{background:none;border:1px solid #ffffff55;color:#fff;font:500 13px Jost,sans-serif;letter-spacing:.16em;padding:8px 14px;cursor:pointer}
+/* hero */
+.hero{position:relative;height:min(78svh,760px);min-height:420px;background:#cbb48e;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.intro{background:var(--bg)}
+.frame{width:min(560px,80%);height:56px;border:1px solid var(--bronze);border-bottom:0;margin:0 auto 26px}
+.intro h1{font-size:clamp(30px,4vw,44px)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:40px auto 0;max-width:900px;border-block:1px solid var(--line)}
+.facts div{padding:18px 12px;text-align:center}
+.facts div+div{border-left:1px solid var(--line)}
+.facts span{display:block;font:500 13px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.facts b{display:block;font:400 26px Marcellus,serif;color:var(--dark);margin-top:4px}
+@media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}}
+.price{font:400 15px Jost,sans-serif;letter-spacing:.06em;color:var(--text)}
+.price b{font:400 24px Marcellus,serif;color:var(--head);letter-spacing:.04em;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+/* map */
+.paper{background:var(--paper)}
+.map{display:grid;gap:30px;margin-top:40px}
+.mrow{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.mrow{grid-template-columns:minmax(0,1fr);gap:10px}}
+.mrow h3{font-size:18px}
+.mrow p{font-size:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{appearance:none;width:52px;height:44px;border:1px solid var(--bronze);background:transparent;color:var(--head);font:500 14px Jost,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.tile:hover{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
+.tile.off{background:var(--off);border-color:var(--off);color:light-dark(#9a948c,#7a7066);text-decoration:line-through;cursor:not-allowed}
+.tile.sel{background:var(--bronze);color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;font-size:14px;margin-top:30px}
+.key i{display:inline-block;width:18px;height:14px;border:1px solid var(--bronze);margin-right:8px;vertical-align:-2px}
+/* rooms */
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}
+@media(max-width:900px){.rooms{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}}
+.room{background:var(--paper);display:flex;flex-direction:column}
+.room svg{display:block;width:100%;height:auto}
+.room .body{padding:26px 24px 28px;display:flex;flex-direction:column;gap:14px;flex:1;text-align:center}
+.room .desc{font-size:15px}
+.room .avail{font-size:14px;color:var(--ok);font-weight:500}
+.room .avail.none{color:var(--bad)}
+.room .acts{margin-top:auto}
+details.more{text-align:left;border-top:1px solid var(--line);padding-top:10px}
+details.more summary{cursor:pointer;font:500 13px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--head);list-style:none;text-align:center;padding:6px 0}
+details.more summary::-webkit-details-marker{display:none}
+.lists{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;font-size:15px;margin-top:10px}
+.lists h4{margin:0 0 4px;font:500 13px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dark)}
+.lists ul{margin:0;padding-left:18px}
+/* booking */
+.book{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px;align-items:start;margin-top:44px}
+@media(max-width:900px){.book{grid-template-columns:minmax(0,1fr)}}
+form.card,.ticket,.panel{background:var(--paper);padding:clamp(22px,3vw,36px);border:1px solid var(--line)}
+fieldset{border:0;margin:0 0 26px;padding:0}
+legend{font:400 18px Marcellus,serif;letter-spacing:.1em;text-transform:uppercase;color:var(--head);margin-bottom:14px;padding:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 20px}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:4px;font:500 13px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dark)}
+.full{grid-column:1/-1}
+input,select{font:16px Jost,sans-serif;color:var(--dark);background:transparent;border:0;border-bottom:1px solid light-dark(#bfb2a2,#5a4c3f);border-radius:0;min-height:44px;padding:0 2px;width:100%;letter-spacing:normal;text-transform:none}
+select option{color:#222}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);padding:12px 14px;cursor:pointer;font-size:14px;height:100%}
+.opt span b{color:var(--dark);font:500 14px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.opt input:checked+span{border-color:var(--bronze);background:color-mix(in srgb,var(--bronze) 10%,var(--paper))}
+.opt input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.msg{margin-top:4px;padding:12px 14px;font-size:15px;display:none;border-left:3px solid}
+.msg.show{display:block}
+.msg.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--paper))}
+.msg.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--paper))}
+.ticket{position:sticky;top:110px}
+.ticket h3{color:var(--head)}
+.rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px;margin:16px 0}
+.rows dt{color:var(--text)}
+.rows dd{margin:0;text-align:right;color:var(--dark);overflow-wrap:anywhere}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px;gap:12px;font:500 13px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.total b{font:400 30px Marcellus,serif;letter-spacing:.02em;color:var(--head);white-space:nowrap;text-transform:none}
+.note{font-size:14px;margin-top:12px}
+/* records */
+.recs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:44px}
+@media(max-width:900px){.recs{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:28px}
+.panel h3{font-size:17px;color:var(--head);margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:500 13px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dark);border-bottom:1px solid var(--bronze);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top;color:var(--dark)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n a{color:var(--head)}
+td small{display:block;color:var(--text);font-size:13px}
+.empty{font-size:15px;padding:12px 0}
+.mini{list-style:none;margin:0;padding:0;font-size:15px}
+.mini li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;color:var(--dark)}
+.mini li span:last-child{white-space:nowrap}
+.out{margin-top:12px;font-size:15px;min-height:1.6em}
+.tools{display:flex;justify-content:center;margin-top:18px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--text);text-align:left}.stack td small{display:inline}}
+/* shift */
+.shift{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+@media(max-width:820px){.shift{grid-template-columns:minmax(0,1fr)}}
+.dial{width:min(100%,340px);aspect-ratio:1;margin-inline:auto}
+.dial svg{width:100%;height:100%}
+.shift .lead{text-align:left;text-align-last:auto;margin-left:0}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:24px}
+.ctl label{width:150px}
+.duty{margin-top:24px;border-left:2px solid var(--bronze);padding:6px 0 6px 16px}
+.duty span{font:500 13px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.duty b{display:block;font:400 26px Marcellus,serif;color:var(--dark);letter-spacing:.04em}
+.log{list-style:none;padding:0;margin:14px 0 0;font-size:15px;max-height:150px;overflow:auto}
+/* footer */
+footer{background:#2c241c;color:#d9cdbd}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:36px}
+@media(max-width:820px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+footer h3{color:#d9bb90;font-size:16px;margin-bottom:12px}
+footer p,footer li{font-size:15px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+.fine{font-size:13px;color:#b3a594;margin-top:20px;grid-column:1/-1;border-top:1px solid #ffffff1f;padding-top:20px}
+/* bottom booking bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:64px;display:grid;grid-template-columns:minmax(0,1fr) auto;background:#a8875f;color:#fff}
+.bar label{display:flex;align-items:center;padding-left:max(4vw,16px)}
+.bar select{color:#fff;border:0;font:400 18px Jost,sans-serif;max-width:420px;min-height:64px;cursor:pointer;background:transparent}
+.bar .go{appearance:none;border:0;cursor:pointer;background:var(--bronze2);color:#fff;font:500 16px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:0 max(4vw,24px) 0 54px;clip-path:polygon(28px 0,100% 0,100% 100%,28px 100%,0 50%)}
+.bar .go:hover{background:#6c533a}
+@media(max-width:480px){.bar select{font-size:16px}.bar .go{font-size:14px;letter-spacing:.12em;padding-left:44px}}
+/* dialogs */
+dialog.box{border:0;padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--paper);color:var(--text)}
+dialog.box::backdrop{background:#1c150fcc}
+.dlg{padding:32px}
+.dlg h3{color:var(--head)}
+.dlg p{margin-top:12px}
+.dlg .acts{justify-content:flex-end}
+.receipt{padding:32px;border-top:6px solid var(--bronze)}
+.receipt .tophead{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.stamp{color:var(--ok);border:1px solid var(--ok);padding:2px 10px;font:500 13px Jost,sans-serif;letter-spacing:.16em;white-space:nowrap}
+.receipt .rows{border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="burger" id="burger" type="button" aria-label="Buka menu"><i></i><i></i><i></i></button>
+  <a class="logo" href="#awal" aria-label="Hotel XYZ, beranda">
+    <svg viewBox="0 0 38 22" aria-hidden="true"><path d="M19 2l5 9h-10z M8 12l4 8H4z M30 12l4 8h-8z M14 13h10l-5 8z" fill="none" stroke="#fff" stroke-width="1.2"/></svg>
+    <small>HOTEL</small><b>XYZ</b>
+  </a>
+  <a class="toplink" href="#riwayat">Riwayat</a>
+</header>
+
+<dialog class="drawer" id="menu" aria-label="Menu">
+  <button class="x" id="menuClose" type="button">Tutup</button>
+  <nav>
+    <a href="#awal">Beranda</a>
+    <a href="#ketersediaan">Ketersediaan</a>
+    <a href="#kamar">Akomodasi</a>
+    <a href="#pesan">Pemesanan</a>
+    <a href="#riwayat">Riwayat pelanggan</a>
+    <a href="#shift">Staf jaga</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+</dialog>
+
+<section class="hero" id="awal" aria-label="Ilustrasi ruang tamu Suite saat senja">
+  <svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ddcbab"/><stop offset="1" stop-color="#c7ae86"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c98f"/><stop offset=".6" stop-color="#d99f78"/><stop offset="1" stop-color="#8c97a6"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f3f2f"/><stop offset="1" stop-color="#2f251b"/></linearGradient>
+      <linearGradient id="art" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7dccb"/><stop offset=".5" stop-color="#8a7a66"/><stop offset="1" stop-color="#c9a86e"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff1cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></radialGradient>
+      <pattern id="rug" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#a89a86"/><rect width="24" height="9" fill="#6f6252"/></pattern>
+    </defs>
+    <rect width="1600" height="540" fill="url(#wall)"/>
+    <rect x="80" y="100" width="210" height="250" fill="#3b2f25"/><rect x="92" y="112" width="186" height="226" fill="url(#art)"/><path d="M110 300c40-80 90-150 150-170" stroke="#3b2f25" stroke-width="5" fill="none" opacity=".5"/>
+    <rect x="640" y="70" width="290" height="470" fill="#3a2e24"/>
+    <g fill="#2a2119"><rect x="650" y="170" width="270" height="8"/><rect x="650" y="280" width="270" height="8"/><rect x="650" y="390" width="270" height="8"/></g>
+    <rect x="690" y="120" width="70" height="50" fill="#8a7a66"/><circle cx="860" cy="150" r="18" fill="#c9a86e"/><rect x="700" y="232" width="18" height="48" fill="#d8cdb8"/><rect x="722" y="240" width="14" height="40" fill="#8e2b2b"/><rect x="820" y="330" width="60" height="60" fill="#a89a86"/><rect x="700" y="350" width="40" height="40" rx="20" fill="#5e4a38"/>
+    <rect x="1040" y="40" width="20" height="500" fill="#6b4f37"/><rect x="1560" y="40" width="40" height="500" fill="#6b4f37"/>
+    <rect x="1070" y="60" width="480" height="470" fill="#2c241c"/><rect x="1080" y="70" width="460" height="450" fill="url(#glass)"/>
+    <g fill="#6e6f7f" opacity=".75"><rect x="1090" y="330" width="60" height="190"/><rect x="1160" y="280" width="44" height="240"/><rect x="1214" y="360" width="80" height="160"/><rect x="1304" y="250" width="50" height="270"/><rect x="1364" y="320" width="70" height="200"/><rect x="1444" y="290" width="40" height="230"/><rect x="1490" y="370" width="50" height="150"/></g>
+    <g fill="#ffe2a6"><rect x="1100" y="350" width="6" height="8"/><rect x="1172" y="300" width="6" height="8"/><rect x="1230" y="380" width="6" height="8"/><rect x="1316" y="270" width="6" height="8"/><rect x="1330" y="330" width="6" height="8"/><rect x="1380" y="340" width="6" height="8"/><rect x="1456" y="310" width="6" height="8"/><rect x="1500" y="390" width="6" height="8"/></g>
+    <rect x="1306" y="70" width="8" height="450" fill="#2c241c"/>
+    <rect y="520" width="1600" height="240" fill="url(#floor)"/>
+    <g stroke="#2a2018" stroke-width="2" opacity=".6"><path d="M0 570H1600M0 630H1600M0 700H1600"/></g>
+    <path d="M1080 520h460l60 240H900z" fill="#f4c98f" opacity=".12"/>
+    <path d="M330 610h880l130 150H200z" fill="url(#rug)"/>
+    <ellipse cx="430" cy="470" rx="80" ry="80" fill="url(#glow)"/>
+    <rect x="410" y="500" width="40" height="110" fill="#3a2e24"/><rect x="398" y="440" width="64" height="50" fill="#efe4cf"/><rect x="428" y="490" width="4" height="12" fill="#3a2e24"/>
+    <rect x="-20" y="470" width="400" height="100" fill="#ad9876"/><rect x="-20" y="550" width="420" height="90" fill="#b9a585"/><rect x="360" y="520" width="50" height="120" fill="#a38c69"/><rect x="0" y="640" width="12" height="20" fill="#2a2018"/><rect x="380" y="640" width="12" height="20" fill="#2a2018"/>
+    <g fill="#8e2b2b"><rect x="60" y="500" width="90" height="70" transform="rotate(-8 105 535)"/><rect x="170" y="505" width="86" height="66" transform="rotate(6 213 538)"/></g><rect x="270" y="510" width="80" height="62" fill="#a1694a" transform="rotate(-4 310 541)"/>
+    <g id="chair"><rect x="560" y="520" width="170" height="70" rx="30" fill="#cfc2aa"/><rect x="560" y="570" width="170" height="70" rx="12" fill="#ddd2bd"/><rect x="545" y="545" width="34" height="95" rx="14" fill="#c4b69c"/><rect x="711" y="545" width="34" height="95" rx="14" fill="#c4b69c"/><rect x="600" y="555" width="70" height="40" fill="#8e2b2b"/><rect x="580" y="640" width="8" height="18" fill="#2a2018"/><rect x="700" y="640" width="8" height="18" fill="#2a2018"/></g>
+    <use href="#chair" x="300"/>
+    <rect x="600" y="660" width="420" height="22" fill="#2a2018"/><rect x="620" y="682" width="14" height="50" fill="#2a2018"/><rect x="986" y="682" width="14" height="50" fill="#2a2018"/>
+    <rect x="660" y="640" width="90" height="20" fill="#7d8b6a"/><rect x="664" y="628" width="80" height="12" fill="#e7dccb"/><rect x="880" y="636" width="70" height="24" fill="#d8cdb8"/><circle cx="810" cy="636" r="18" fill="#f2efe8"/><rect x="805" y="640" width="10" height="20" fill="#8a7a66"/>
+    <path d="M1250 740V330c0-80-60-110-140-110" stroke="#2a2018" stroke-width="8" fill="none"/><ellipse cx="1250" cy="742" rx="50" ry="10" fill="#2a2018"/><path d="M1060 240h100l-20-50h-60z" fill="#3a2e24"/><ellipse cx="1110" cy="250" rx="60" ry="22" fill="url(#glow)"/>
+  </svg>
+</section>
+
+<section class="band intro center">
+  <div class="wrap">
+    <div class="frame" aria-hidden="true"></div>
+    <h1>Selamat datang di Hotel XYZ</h1>
+    <p class="lead">Hotel XYZ menghadirkan 43 kamar dalam tiga pilihan: Reguler yang hangat untuk dua tamu, Deluxe yang lapang dengan bathtub untuk keluarga kecil, dan Suite di lantai teratas untuk rombongan hingga enam orang. Setiap kamar sudah termasuk sarapan dan akses kolam renang, dengan layanan tambahan yang bisa dipilih saat memesan.</p>
+    <p class="price" style="margin-top:22px">mulai dari <b>Rp 500.000</b> per malam</p>
+    <div class="acts"><a class="btn" href="#pesan">Pesan sekarang</a><a class="btn line" href="#kamar">Lihat akomodasi</a></div>
+    <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<section class="band paper" id="ketersediaan">
+  <div class="wrap">
+    <div class="center"><h2>Ketersediaan kamar</h2><p class="eyebrow">Pilih kamar langsung dari denah</p></div>
+    <div class="map" id="peta"></div>
+    <div class="key"><span><i></i>Tersedia</span><span><i style="background:var(--off);border-color:var(--off)"></i>Sudah dipesan</span><span><i style="background:var(--bronze)"></i>Pilihan Anda</span></div>
+  </div>
+</section>
+
+<section class="band" id="kamar">
+  <div class="wrap">
+    <div class="center"><h2>Akomodasi</h2><p class="eyebrow">Tiga pilihan kamar untuk setiap perjalanan</p></div>
+    <div class="rooms" id="rooms"></div>
+  </div>
+</section>
+
+<section class="band paper" id="pesan">
+  <div class="wrap">
+    <div class="center"><h2>Pemesanan</h2><p class="eyebrow">Isi data tamu dan periksa ringkasan sebelum konfirmasi</p></div>
+    <div class="book">
+      <form class="card" id="form" novalidate>
+        <fieldset>
+          <legend>Data tamu</legend>
+          <div class="grid2">
+            <label class="f full">Nama lengkap<input id="nama" required autocomplete="off"></label>
+            <label class="f">Nomor telepon<input id="telp" inputmode="tel" required autocomplete="off"></label>
+            <label class="f">Alamat<input id="alamat" required autocomplete="off"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Kamar</legend>
+          <div class="choice" id="tipe"></div>
+          <div class="grid2" style="margin-top:16px">
+            <label class="f">Nomor kamar<select id="nomor"></select></label>
+            <label class="f">Jumlah tamu<input id="kap" type="number" min="1" max="20" value="2" required></label>
+            <label class="f full">Lama menginap (malam)<input id="inap" type="number" min="1" max="60" value="1" required></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Layanan tambahan</legend>
+          <div class="choice" id="layanan"></div>
+        </fieldset>
+        <div class="msg" id="msg" role="alert"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px">
+          <button class="btn" type="submit">Konfirmasi pemesanan</button>
+          <button class="btn line" type="reset">Kosongkan</button>
+        </div>
+      </form>
+      <aside class="ticket" aria-live="polite">
+        <h3>Ringkasan</h3>
+        <p class="note" style="margin-top:6px" id="tkName">Tamu belum diisi</p>
+        <dl class="rows" id="tkRows"></dl>
+        <div class="total"><span>Total bayar</span><b id="tkTotal">Rp 0</b></div>
+        <p class="note">Jumlah tamu melebihi kapasitas? Kami tawarkan upgrade ke Deluxe (maksimal 4 orang) atau Suite (maksimal 6 orang).</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="riwayat">
+  <div class="wrap">
+    <div class="center"><h2>Riwayat pelanggan</h2><p class="eyebrow" id="recLead"></p></div>
+    <div class="recs">
+      <div class="panel">
+        <div class="scroll"><table class="stack"><thead><tr><th>No</th><th>Tamu</th><th>Kamar</th><th>Tamu (org)</th><th style="text-align:right">Total harga</th></tr></thead><tbody id="recBody"></tbody></table></div>
+        <p class="empty" id="recEmpty">Belum ada transaksi yang tercatat.</p>
+      </div>
+      <div class="side">
+        <div class="panel"><h3>Layanan tambahan</h3><ul class="mini" id="svcList"></ul></div>
+        <div class="panel"><h3>Antrian pemesanan</h3><p class="out" style="margin:0" id="queue"></p></div>
+        <div class="panel">
+          <h3>Undo</h3>
+          <p class="note" style="margin:0" id="stackInfo"></p>
+          <button class="btn line small" style="margin-top:14px" id="undo" type="button">Undo aksi terakhir</button>
+          <p class="out" id="undoOut"></p>
+        </div>
+      </div>
+    </div>
+    <div class="tools"><button class="btn line small" id="clearAll" type="button">Hapus semua data</button></div>
+  </div>
+</section>
+
+<section class="band paper" id="shift">
+  <div class="wrap shift">
+    <div class="dial" id="dial"></div>
+    <div>
+      <h2>Staf jaga 24 jam</h2>
+      <p class="lead">Empat shift bergantian dalam satu putaran. Masukkan jam untuk mencari shift yang sedang berjalan, lalu telusuri petugas shift berikutnya.</p>
+      <div class="ctl">
+        <label class="f">Jam (0 sampai 23)<input id="jam" type="number" min="0" max="23" value="19"></label>
+        <button class="btn" id="setJam" type="button">Atur jam</button>
+        <button class="btn line" id="next" type="button">Shift berikutnya</button>
+      </div>
+      <div class="duty"><span>Shift saat ini</span><b id="curShift"></b></div>
+      <ul class="log" id="shiftLog" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band" id="kontak">
+  <div class="wrap">
+    <div>
+      <h3>Hotel XYZ</h3>
+      <p>Jl. Contoh Raya No. 12, Jakarta</p>
+      <p>Telepon (021) 555-0123</p>
+      <p>reservasi@hotelxyz.example</p>
+    </div>
+    <div>
+      <h3>Jelajahi</h3>
+      <ul><li><a href="#ketersediaan">Ketersediaan</a></li><li><a href="#kamar">Akomodasi</a></li><li><a href="#pesan">Pemesanan</a></li><li><a href="#shift">Staf jaga</a></li></ul>
+    </div>
+    <div>
+      <h3>Versi lain</h3>
+      <ul><li><a href="konsol.html">Mode konsol (terminal asli)</a></li></ul>
+    </div>
+    <p class="fine">Hotel XYZ, alamat, dan tiga reservasi awal adalah contoh. Data hanya tersimpan di halaman ini selama dibuka.</p>
+  </div>
+</footer>
+
+<div class="bar">
+  <label><span class="sr" style="position:absolute;left:-9999px">Tipe kamar</span><select id="barTipe"><option value="1">Kamar Reguler</option><option value="2">Kamar Deluxe</option><option value="3">Kamar Suite</option></select></label>
+  <button class="go" id="barGo" type="button">Pesan sekarang</button>
+</div>
+
+<dialog class="box" id="upDlg"><div class="dlg"><h3>Kapasitas melebihi batas</h3><p id="upText"></p><div class="acts"><button class="btn line" id="upNo" type="button">Tidak</button><button class="btn" id="upYes" type="button">Ya, upgrade</button></div></div></dialog>
+<dialog class="box" id="rcDlg"><div class="receipt" id="receipt"></div></dialog>
+
+<script>
+{
+/* ===== Logika dari program Java (struktur data dan aturan yang sama) ===== */
+const rp = n => "Rp " + Math.round(n).toLocaleString("id-ID");
+
+// jenisKamar: hargaNormal 500000; Reguler x1, Deluxe x2, Suite x5
+const TIPE = {
+  1: { jenis: "Reguler", kode: "A", jumlah: 20, batas: 2, kali: 1, fasilitas: ["TV", "AC", "Bed"], layanan: ["Breakfast", "Swimming Pool"] },
+  2: { jenis: "Deluxe", kode: "B", jumlah: 15, batas: 4, kali: 2, fasilitas: ["TV", "AC", "Bed", "Bathtub", "Mini Refrigerator"], layanan: ["Breakfast", "Dinner", "Swimming Pool"] },
+  3: { jenis: "Suite", kode: "C", jumlah: 8, batas: 6, kali: 5, fasilitas: ["TV", "AC", "Bed", "Bathtub", "Refrigerator", "Mini Karaoke"], layanan: ["Breakfast", "Dinner", "Swimming Pool", "Room Service"] }
+};
+class JenisKamar {
+  constructor(pilihan, kapasitas, nomorKamar) { const t = TIPE[pilihan]; this.pilihan = pilihan; this.jenis = t.jenis; this.kapasitas = kapasitas; this.nomorKamar = nomorKamar; this.hargaNormal = 500000; }
+  totalHarga() { return this.hargaNormal * TIPE[this.pilihan].kali; }
+}
+// layananTambahan
+const LAYANAN = { 0: null, 1: ["Breakfast", 150000], 2: ["Early Check-in", 200000], 3: ["Laundry or Dry Clean", 30000], 4: ["Car rental", 300000] };
+class LayananTambahan {
+  constructor(nama, harga) { this.tambahLayanan = nama; this.hargaNormal = harga; }
+  getNamaLayanan() { return this.tambahLayanan; }
+  getHarga() { return this.totalHarga(); }
+  totalHarga() { return this.hargaNormal; }
+}
+// LayananList: singly linked list
+class LayananList {
+  constructor() { this.head = null; }
+  tambahLayanan(nama, harga) { const b = { nama, harga, next: null }; if (!this.head) { this.head = b; return; } let c = this.head; while (c.next) c = c.next; c.next = b; }
+  toArray() { const r = []; for (let c = this.head; c; c = c.next) r.push(c); return r; }
+  hapusTerakhir() { if (!this.head) return; if (!this.head.next) { this.head = null; return; } let c = this.head; while (c.next.next) c = c.next; c.next = null; }
+}
+// Pembayaran
+class Pembayaran {
+  constructor(pelanggan, kamar, lamaInap, layanan) { Object.assign(this, { pelanggan, kamar, lamaInap, tambahLayanan: layanan }); }
+  roomTotal() { return this.kamar.totalHarga() * this.lamaInap; }
+  ServiceTotal() { return this.kamar.totalHarga() * this.lamaInap + this.tambahLayanan.totalHarga(); }
+}
+// ketersediaanKamar: doubly linked list
+class DoublyLinkedListKamar {
+  constructor() { this.head = this.tail = null; }
+  add(k) { const b = { kodeKamar: k, prev: null, next: null }; if (!this.head) { this.head = this.tail = b; } else { this.tail.next = b; b.prev = this.tail; this.tail = b; } }
+  contains(k) { for (let c = this.head; c; c = c.next) if (c.kodeKamar === k) return true; return false; }
+  toList() { const r = []; for (let c = this.head; c; c = c.next) r.push(c.kodeKamar); return r; }
+  remove(k) {
+    for (let c = this.head; c; c = c.next) if (c.kodeKamar === k) {
+      if (c.prev) c.prev.next = c.next; else this.head = c.next;
+      if (c.next) c.next.prev = c.prev; else this.tail = c.prev;
+      return;
+    }
+  }
+}
+const ketersediaan = {
+  semua: new DoublyLinkedListKamar(), terpakai: new DoublyLinkedListKamar(),
+  tambahKamar() { for (const p of [1, 2, 3]) for (let i = 1; i <= TIPE[p].jumlah; i++) this.semua.add(TIPE[p].kode + i); },
+  kamarTersedia(k) { return this.semua.contains(k) && !this.terpakai.contains(k); },
+  pakaiKamar(k) { if (this.kamarTersedia(k)) { this.terpakai.add(k); return true; } return false; },
+  batalPakaiKamar(k) { if (this.terpakai.contains(k)) this.terpakai.remove(k); },
+  daftar(kode) { const t = [], d = []; for (const k of this.semua.toList()) if (k.startsWith(kode)) (this.terpakai.contains(k) ? d : t).push(k); return { tersedia: t, dipesan: d }; }
+};
+// Shift: circular linked list
+class Shift {
+  constructor() { this.head = null; this.current = null; }
+  pegawaiShift(nama, a, b) { const n = { namaShift: nama, jamAwal: a, jamAkhir: b, next: null }; if (!this.head) { this.head = n; n.next = n; } else { let l = this.head; while (l.next !== this.head) l = l.next; l.next = n; n.next = this.head; } }
+  circular() { this.current = this.head; }
+  lanjutShift() { if (this.current) this.current = this.current.next; }
+  setJam(j) {
+    let t = "";
+    if (j >= 6 && j < 12) t = "Pagi"; else if (j >= 12 && j < 18) t = "Siang"; else if (j >= 18 && j <= 23) t = "Malam"; else if (j >= 0 && j < 6) t = "Subuh"; else return false;
+    let n = this.head; do { if (n.namaShift === t) { this.current = n; return true; } n = n.next; } while (n !== this.head);
+    return true;
+  }
+  allShift() {
+    if (!this.current) return "Shift belum diatur.";
+    switch (this.current.namaShift) {
+      case "Pagi": return "Pak Rio (06.00 - 12.00)";
+      case "Siang": return "Pak Malvin (12.00 - 18.00)";
+      case "Malam": return "Bu Chae (18.00 - 00.00)";
+      case "Subuh": return "Bu Zara (00.00 - 06.00)";
+      default: return "Shift tidak ditemukan.";
+    }
+  }
+}
+
+/* ===== State ===== */
+let daftarLayanan, riwayat, aksiStack, queue;
+const shift = new Shift();
+shift.pegawaiShift("Pagi", "06", "12"); shift.pegawaiShift("Siang", "12", "18"); shift.pegawaiShift("Malam", "18", "00"); shift.pegawaiShift("Subuh", "00", "06"); shift.circular();
+ketersediaan.tambahKamar();
+
+function reset() { daftarLayanan = new LayananList(); riwayat = []; aksiStack = []; queue = []; ketersediaan.terpakai = new DoublyLinkedListKamar(); }
+
+// Satu transaksi yang lolos validasi, seperti blok akhir case 1 di Main.java
+function catat(pel, kamar, inap, layanan) {
+  if (layanan) daftarLayanan.tambahLayanan(layanan.getNamaLayanan(), layanan.getHarga());
+  const bayar = new Pembayaran(pel, kamar, inap, layanan);
+  const total = layanan ? bayar.ServiceTotal() : bayar.roomTotal();
+  const rec = { nama: pel.nama, telp: pel.telp, alamat: pel.alamat, jenis: kamar.jenis, pilihan: kamar.pilihan, nomor: kamar.nomorKamar, kapasitas: kamar.kapasitas, inap, layanan: layanan ? [layanan.tambahLayanan, layanan.hargaNormal] : null, tarif: kamar.totalHarga(), total };
+  riwayat.push(rec);
+  ketersediaan.pakaiKamar(kamar.nomorKamar);
+  // riwayatAksi: setiap pemesanan masuk ke stack supaya bisa di-undo
+  aksiStack.push({ jenisAksi: `Pemesanan kamar ${kamar.nomorKamar} atas nama ${pel.nama}`, nomor: kamar.nomorKamar, layanan: !!layanan });
+  return rec;
+}
+function snapshot() { return { aksi: aksiStack, riwayat, terpakai: ketersediaan.terpakai.toList(), layanan: daftarLayanan.toArray().map(c => [c.nama, c.harga]), shift: shift.current ? shift.current.namaShift : null }; }
+function restore(d) {
+  reset();
+  (d.riwayat || []).forEach(r => riwayat.push(r));
+  (d.terpakai || []).forEach(k => ketersediaan.terpakai.add(k));
+  (d.layanan || []).forEach(([n, h]) => daftarLayanan.tambahLayanan(n, h));
+  (d.aksi || []).forEach(a => aksiStack.push(a));
+  if (d.shift) { let n = shift.head; do { if (n.namaShift === d.shift) { shift.current = n; break; } n = n.next; } while (n !== shift.head); }
+}
+function seed() {
+  reset();
+  catat({ nama: "Rina Wulandari", telp: "0812-5550-1123", alamat: "Bandung" }, new JenisKamar(1, 2, "A3"), 2, new LayananTambahan(...LAYANAN[1]));
+  catat({ nama: "Dimas Pratama", telp: "0813-5550-8890", alamat: "Surabaya" }, new JenisKamar(2, 4, "B5"), 3, null);
+  catat({ nama: "Keluarga Hadi", telp: "0857-5550-2041", alamat: "Semarang" }, new JenisKamar(3, 6, "C2"), 1, new LayananTambahan(...LAYANAN[4]));
+}
+
+
+/* ===== Tampilan ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let selected = null;
+const DESKRIPSI = {
+  1: "Kamar yang hangat dan tenang untuk dua tamu, dengan ranjang nyaman, televisi, dan pendingin ruangan. Pilihan tepat untuk perjalanan bisnis atau akhir pekan singkat.",
+  2: "Ruang lebih lapang untuk hingga empat tamu, dilengkapi bathtub dan lemari es mini. Sarapan dan makan malam sudah termasuk dalam setiap malam menginap.",
+  3: "Kamar paling istimewa untuk rombongan hingga enam orang, lengkap dengan bathtub, lemari es, dan karaoke mini. Nikmati layanan kamar kapan saja."
+};
+
+// menu samping
+$("burger").addEventListener("click", () => $("menu").showModal());
+$("menuClose").addEventListener("click", () => $("menu").close());
+$("menu").addEventListener("click", e => { if (e.target.closest("a") || e.target === $("menu")) $("menu").close(); });
+
+function pilihTipe(p, room) {
+  document.querySelector(`input[name=tipe][value="${p}"]`).checked = true;
+  $("barTipe").value = String(p);
+  fillNomor(room);
+  $("pesan").scrollIntoView();
+  $("nama").focus({ preventScroll: true });
+}
+
+function renderFacts() {
+  const free = ketersediaan.semua.toList().filter(k => ketersediaan.kamarTersedia(k)).length;
+  const f = [["Kamar tersedia", `${free} / 43`], ["Tipe kamar", "3"], ["Kapasitas", "2 sampai 6 orang"], ["Check-in", "24 jam"]];
+  $("facts").innerHTML = f.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("");
+}
+
+function renderMap() {
+  $("peta").innerHTML = [3, 2, 1].map(p => {
+    const t = TIPE[p], d = ketersediaan.daftar(t.kode);
+    const tiles = ketersediaan.semua.toList().filter(k => k.startsWith(t.kode)).map(k => {
+      const free = ketersediaan.kamarTersedia(k);
+      return `<button type="button" class="tile${free ? "" : " off"}${k === selected ? " sel" : ""}" data-k="${k}" aria-label="Kamar ${k}, ${free ? "tersedia" : "sudah dipesan"}"${free ? "" : ' aria-disabled="true"'}>${k}</button>`;
+    }).join("");
+    return `<div class="mrow"><div><h3>${t.jenis}</h3><p>${d.tersedia.length} dari ${t.jumlah} kamar tersedia</p></div><div class="tiles">${tiles}</div></div>`;
+  }).join("");
+}
+$("peta").addEventListener("click", e => {
+  const b = e.target.closest(".tile"); if (!b) return;
+  const k = b.dataset.k;
+  if (!ketersediaan.kamarTersedia(k)) { flash("bad", "Kamar " + k + " tidak tersedia. Silakan pilih kamar lain."); return; }
+  pilihTipe({ A: 1, B: 2, C: 3 }[k[0]], k);
+});
+
+function roomArt(p) {
+  const cap = TIPE[p].batas, bw = 90 + cap * 20, bx = 200 - bw / 2;
+  let pillows = ""; for (let i = 0; i < cap; i++) pillows += `<rect x="${bx + 10 + i * ((bw - 20) / cap)}" y="128" width="${(bw - 20) / cap - 5}" height="16" rx="6" fill="#f6f1e8"/>`;
+  const extra = p >= 2 ? `<rect x="22" y="150" width="78" height="34" rx="16" fill="#f6f1e8" stroke="#b9a585"/><rect x="34" y="140" width="6" height="14" fill="#8a7a66"/>` : `<rect x="34" y="138" width="42" height="46" fill="#5e4a38"/><rect x="40" y="144" width="30" height="14" fill="#7d6246"/>`;
+  const art = p === 3 ? `<rect x="330" y="120" width="44" height="64" fill="#3a2e24"/><circle cx="352" cy="140" r="9" fill="#8e2b2b"/><rect x="340" y="156" width="24" height="4" fill="#c9a86e"/>` : `<rect x="346" y="136" width="6" height="48" fill="#3a2e24"/><path d="M332 136h34l-7-26h-20z" fill="#efe4cf"/>`;
+  return `<svg viewBox="0 0 400 220" role="img" aria-label="Ilustrasi kamar ${TIPE[p].jenis} untuk ${cap} orang"><rect width="400" height="220" fill="#d8c6a6"/><rect x="150" y="26" width="100" height="70" fill="#3a2e24"/><rect x="156" y="32" width="88" height="58" fill="url(#gl${p})"/><defs><linearGradient id="gl${p}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c98f"/><stop offset="1" stop-color="#8c97a6"/></linearGradient></defs><rect x="196" y="32" width="6" height="58" fill="#3a2e24"/><rect y="184" width="400" height="36" fill="#4a3b2d"/><rect x="${bx}" y="104" width="${bw}" height="30" fill="#5e4a38"/><rect x="${bx - 6}" y="138" width="${bw + 12}" height="34" fill="#f2ece2"/><rect x="${bx - 6}" y="156" width="${bw + 12}" height="16" fill="#8e2b2b"/>${pillows}<rect x="${bx}" y="172" width="8" height="12" fill="#2a2018"/><rect x="${bx + bw - 8}" y="172" width="8" height="12" fill="#2a2018"/>${extra}${art}</svg>`;
+}
+function renderRooms() {
+  $("rooms").innerHTML = [1, 2, 3].map(p => {
+    const t = TIPE[p], n = ketersediaan.daftar(t.kode).tersedia.length;
+    return `<article class="room">${roomArt(p)}<div class="body"><h3>Kamar ${t.jenis}</h3>
+      <p class="desc">${DESKRIPSI[p]}</p>
+      <p class="price">mulai dari <b>${rp(500000 * t.kali)}</b><br>per malam, maksimal ${t.batas} orang</p>
+      <p class="avail${n ? "" : " none"}">${n ? `${n} kamar tersedia` : "Penuh malam ini"}</p>
+      <details class="more"><summary>Fasilitas kamar</summary><div class="lists"><div><h4>Fasilitas</h4><ul>${t.fasilitas.map(f => `<li>${f}</li>`).join("")}</ul></div><div><h4>Layanan</h4><ul>${t.layanan.map(f => `<li>${f}</li>`).join("")}</ul></div></div></details>
+      <div class="acts" style="margin-top:6px"><button class="btn" type="button" data-p="${p}"${n ? "" : " disabled"}>Pesan</button></div></div></article>`;
+  }).join("");
+}
+$("rooms").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) pilihTipe(+b.dataset.p); });
+$("barGo").addEventListener("click", () => pilihTipe(+$("barTipe").value));
+
+// formulir
+$("tipe").innerHTML = [1, 2, 3].map(p => `<label class="opt"><input type="radio" name="tipe" value="${p}"${p === 1 ? " checked" : ""}><span><b>${TIPE[p].jenis}</b>${rp(500000 * TIPE[p].kali)} / malam, maks. ${TIPE[p].batas} orang</span></label>`).join("");
+$("layanan").innerHTML = [0, 1, 2, 3, 4].map(i => `<label class="opt"><input type="radio" name="lay" value="${i}"${i === 0 ? " checked" : ""}><span><b>${LAYANAN[i] ? LAYANAN[i][0] : "Tidak ada"}</b>${LAYANAN[i] ? rp(LAYANAN[i][1]) : "Tanpa layanan tambahan"}</span></label>`).join("");
+const pilihanTipe = () => +document.querySelector("input[name=tipe]:checked").value;
+const pilihanLay = () => +document.querySelector("input[name=lay]:checked").value;
+function fillNomor(want) {
+  const p = pilihanTipe(), d = ketersediaan.daftar(TIPE[p].kode);
+  $("nomor").innerHTML = d.tersedia.length ? d.tersedia.map(k => `<option${k === want ? " selected" : ""}>${k}</option>`).join("") : `<option value="">Tidak ada kamar tersedia</option>`;
+  selected = $("nomor").value || null; renderMap(); summary();
+}
+$("tipe").addEventListener("change", () => { $("barTipe").value = String(pilihanTipe()); fillNomor(); });
+$("nomor").addEventListener("change", () => { selected = $("nomor").value || null; renderMap(); summary(); });
+$("form").addEventListener("input", summary);
+$("layanan").addEventListener("change", summary);
+$("form").addEventListener("reset", () => setTimeout(() => { fillNomor(); flash(); }, 0));
+
+function summary() {
+  const p = pilihanTipe(), t = TIPE[p], inap = Math.max(0, +$("inap").value || 0), l = LAYANAN[pilihanLay()];
+  const tarif = 500000 * t.kali, total = tarif * inap + (l ? l[1] : 0);
+  $("tkName").textContent = $("nama").value.trim() || "Tamu belum diisi";
+  const rows = [["Kamar", `${t.jenis} ${$("nomor").value || "-"}`], ["Jumlah tamu", `${+$("kap").value || 0} orang`], ["Tarif per malam", rp(tarif)], ["Lama menginap", `${inap} malam`], ["Layanan tambahan", l ? `${l[0]}, ${rp(l[1])}` : "Tidak ada"]];
+  $("tkRows").innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+  $("tkTotal").textContent = rp(total);
+}
+function flash(kind, text) { const m = $("msg"); m.className = "msg" + (kind ? " show " + kind : ""); m.textContent = text || ""; }
+
+function tanya(text) {
+  return new Promise(res => {
+    $("upText").textContent = text; const d = $("upDlg"); d.showModal();
+    const done = v => { d.close(); $("upYes").onclick = $("upNo").onclick = null; res(v); };
+    $("upYes").onclick = () => done(true); $("upNo").onclick = () => done(false);
+    d.oncancel = () => done(false);
+  });
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault(); flash();
+  const nama = $("nama").value.trim(), telp = $("telp").value.trim(), alamat = $("alamat").value.trim();
+  if (!nama || !telp || !alamat) { flash("bad", "Lengkapi nama, nomor telepon, dan alamat tamu."); return; }
+  let pilihan = pilihanTipe(); const nomorKamar = $("nomor").value;
+  if (!ketersediaan.kamarTersedia(nomorKamar)) { flash("bad", "Kamar " + (nomorKamar || "") + " tidak tersedia. Silakan pilih kamar lain."); return; }
+  const kapasitas = parseInt($("kap").value, 10), inap = parseInt($("inap").value, 10);
+  if (!(kapasitas >= 1)) { flash("bad", "Isi jumlah tamu dengan angka."); return; }
+  if (!(inap >= 1)) { flash("bad", "Isi lama menginap dengan angka minimal 1."); return; }
+  // Validasi kapasitas dan upgrade kamar (sama dengan Main.java)
+  const batas = TIPE[pilihan].batas;
+  if (kapasitas > batas) {
+    if (pilihan === 1 && kapasitas <= 4) {
+      if (!(await tanya(`Kamar Reguler maksimal 2 orang. Upgrade kamar ${nomorKamar} ke Deluxe (${rp(1000000)} per malam) untuk ${kapasitas} orang?`))) return;
+      pilihan = 2;
+    } else if (kapasitas > 4 && kapasitas <= 6) {
+      if (!(await tanya(`Kamar ${TIPE[pilihan].jenis} maksimal ${batas} orang. Upgrade kamar ${nomorKamar} ke Suite (${rp(2500000)} per malam) untuk ${kapasitas} orang?`))) return;
+      pilihan = 3;
+    } else if (kapasitas > 6) {
+      flash("bad", "Kapasitas terlalu banyak. Silahkan sewa beberapa kamar di transaksi lain."); return;
+    }
+  }
+  const kamar = new JenisKamar(pilihan, kapasitas, nomorKamar);
+  const l = LAYANAN[pilihanLay()];
+  const rec = catat({ nama, telp, alamat }, kamar, inap, l ? new LayananTambahan(...l) : null);
+  $("form").reset(); selected = null;
+  renderAll(); showReceipt(rec, riwayat.length);
+  flash("ok", `Kamar ${rec.nomor} berhasil dipesan atas nama ${rec.nama}.`);
+});
+
+function receiptText(r, no) {
+  return ["Bukti Transaksi Hotel XYZ", "No. " + no, "Nama Pelanggan: " + r.nama, "No HP: " + r.telp, "Alamat: " + r.alamat, "Kamar: " + r.jenis + " " + r.nomor, "Kapasitas: " + r.kapasitas, "Tarif per malam: " + rp(r.tarif), "Lama Inap: " + r.inap + " malam", r.layanan ? "Layanan Tambahan: " + r.layanan[0] + " " + rp(r.layanan[1]) : "Layanan Tambahan: -", "Total Bayar: " + rp(r.total)].join("\n");
+}
+function showReceipt(r, no) {
+  const rows = [["Nama pelanggan", r.nama], ["No HP", r.telp], ["Alamat", r.alamat], ["Kamar", `${r.jenis} ${r.nomor}`], ["Kapasitas", `${r.kapasitas} orang`], ["Fasilitas", TIPE[r.pilihan].fasilitas.join(", ")], ["Tarif per malam", rp(r.tarif)], ["Lama inap", `${r.inap} malam`], ["Layanan tambahan", r.layanan ? `${r.layanan[0]}, ${rp(r.layanan[1])}` : "Tidak ada"]];
+  $("receipt").innerHTML = `<div class="tophead"><div><h3>Bukti transaksi</h3><p class="note" style="margin:4px 0 0">Hotel XYZ, transaksi ke-${no}</p></div><span class="stamp">LUNAS</span></div>
+    <dl class="rows">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+    <div class="total"><span>Total bayar</span><b>${rp(r.total)}</b></div>
+    <div class="acts" style="justify-content:flex-end"><button class="btn line small" id="copyRc" type="button">Salin bukti</button><button class="btn small" id="closeRc" type="button">Selesai</button></div>`;
+  const d = $("rcDlg"); d.showModal();
+  $("closeRc").onclick = () => d.close();
+  $("copyRc").onclick = async () => { try { await navigator.clipboard.writeText(receiptText(r, no)); $("copyRc").textContent = "Tersalin"; } catch { $("copyRc").textContent = "Gagal menyalin"; } };
+}
+
+function renderRecords() {
+  $("recBody").innerHTML = riwayat.map((r, i) => `<tr><td data-l="No">${i + 1}</td><td data-l="Tamu">${esc(r.nama)}<small>${esc(r.telp)}, ${esc(r.alamat)}</small></td><td data-l="Kamar">${r.jenis} ${esc(r.nomor)}<small>${r.inap} malam${r.layanan ? ", " + r.layanan[0] : ""}</small></td><td data-l="Tamu (org)">${r.kapasitas}</td><td data-l="Total harga" class="n"><a href="#" data-rc="${i}">${rp(r.total)}</a></td></tr>`).join("");
+  $("recEmpty").style.display = riwayat.length ? "none" : "";
+  const sum = riwayat.reduce((a, r) => a + r.total, 0);
+  $("recLead").textContent = riwayat.length ? `${riwayat.length} transaksi, total ${rp(sum)}` : "Belum ada transaksi";
+  const svc = daftarLayanan.toArray();
+  $("svcList").innerHTML = svc.length ? svc.map(c => `<li><span>${esc(c.nama)}</span><span>${rp(c.harga)}</span></li>`).join("") : `<li class="empty">Tidak ada layanan tambahan.</li>`;
+  $("queue").textContent = queue.length ? queue.join(", ") : "Antrian kosong. Pemesanan langsung diproses tanpa menunggu.";
+  const top = aksiStack[aksiStack.length - 1];
+  $("stackInfo").textContent = top ? `Stack berisi ${aksiStack.length} aksi. Paling atas: ${top.jenisAksi}.` : "Stack kosong, belum ada aksi yang bisa di-undo.";
+  $("undo").disabled = !top;
+}
+$("recBody").addEventListener("click", e => { const a = e.target.closest("a[data-rc]"); if (!a) return; e.preventDefault(); const i = +a.dataset.rc; showReceipt(riwayat[i], i + 1); });
+$("undo").addEventListener("click", () => {
+  if (aksiStack.length) {
+    const last = aksiStack.pop();
+    ketersediaan.batalPakaiKamar(last.nomor);
+    riwayat.pop();
+    if (last.layanan) daftarLayanan.hapusTerakhir();
+    $("undoOut").textContent = "Aksi terakhir di-undo: " + last.jenisAksi + ". Kamar kembali tersedia.";
+    renderAll(); fillNomor();
+  } else $("undoOut").textContent = "Tidak ada aksi untuk di-undo.";
+});
+$("clearAll").addEventListener("click", () => { reset(); $("undoOut").textContent = ""; renderAll(); fillNomor(); });
+
+// shift: jam dial
+function renderDial() {
+  const cur = shift.current ? shift.current.namaShift : null, R = 130, C = 170;
+  const pt = (h, r) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+  let n = shift.head, arcs = "";
+  do {
+    const a = +n.jamAwal, b = +n.jamAkhir === 0 ? 24 : +n.jamAkhir, on = n.namaShift === cur;
+    const [x1, y1] = pt(a, R), [x2, y2] = pt(b, R), [lx, ly] = pt((a + b) / 2, R - 52);
+    arcs += `<path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" fill="none" stroke="${on ? "var(--bronze)" : "var(--line)"}" stroke-width="${on ? 26 : 18}"/>`;
+    arcs += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="16" font-family="Marcellus,serif" letter-spacing="1.5" fill="${on ? "var(--head)" : "var(--text)"}">${n.namaShift.toUpperCase()}</text><text x="${lx}" y="${ly + 18}" text-anchor="middle" font-size="13" fill="var(--text)">${n.jamAwal}.00–${n.jamAkhir}.00</text>`;
+    n = n.next;
+  } while (n !== shift.head);
+  let ticks = ""; for (let h = 0; h < 24; h += 6) { const [x, y] = pt(h, R + 30); ticks += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="var(--text)">${String(h).padStart(2, "0")}</text>`; }
+  $("dial").innerHTML = `<svg viewBox="0 0 340 340" role="img" aria-label="Putaran shift, shift saat ini ${cur || "belum diatur"}">${arcs}${ticks}<circle cx="${C}" cy="${C}" r="5" fill="var(--bronze)"/></svg>`;
+  $("curShift").textContent = cur ? `${cur} (${shift.current.jamAwal}.00 sampai ${shift.current.jamAkhir}.00)` : "Belum diatur";
+}
+function logShift(t) { const li = document.createElement("li"); li.textContent = t; $("shiftLog").prepend(li); }
+$("setJam").addEventListener("click", () => {
+  const v = $("jam").value.trim(), j = parseInt(v, 10);
+  if (!/^\d+$/.test(v) || !shift.setJam(j)) { logShift("Jam tidak valid."); return; }
+  logShift(`Jam ${String(j).padStart(2, "0")}.00 masuk shift ${shift.current.namaShift}.`); renderDial();
+});
+$("next").addEventListener("click", () => { shift.lanjutShift(); logShift(shift.allShift()); renderDial(); });
+
+function renderAll() { renderMap(); renderFacts(); renderRooms(); renderRecords(); renderDial(); summary(); }
+
+function start(data) {
+  if (data && data.riwayat) restore(data); else seed();
+  window.claude?.hot?.snapshot?.(snapshot);
+  renderAll(); fillNomor();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

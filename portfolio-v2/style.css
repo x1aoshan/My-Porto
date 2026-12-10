@@ -143,6 +143,9 @@ section.s { padding: 5rem 0; }
 .card .links { display: flex; gap: 1.2rem; margin-top: .9rem; font-size: .9rem; }
 .card .links a { color: var(--accent); border-bottom: 1px solid transparent; }
 .card .links a:hover { border-color: var(--accent); }
+.card__shot { display: block; margin: -0.2rem 0 1rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.card__shot img { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: top; transition: transform .4s ease; }
+.card__shot:hover img { transform: scale(1.03); }
 
 /* Pendidikan */
 .edu { display: grid; gap: 1.2rem; }
