@@ -226,6 +226,15 @@ section.s { padding: 5rem 0; }
 .hero .game-over p { max-width: none; color: var(--mute); font-size: .9rem; margin: .6rem 0 1.4rem; }
 .game-over .btn { width: 100%; justify-content: center; }
 .game-over small { display: block; margin-top: .7rem; font-size: .75rem; color: var(--mute); opacity: .8; }
+/* Tombol tutup: hanya di tema terang (game tidak bisa dimainkan siang, jadi beri jalan keluar) */
+.game-over__box { position: relative; }
+.game-over__close {
+  display: none; position: absolute; top: .6rem; right: .6rem; width: 2rem; height: 2rem; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--mute); cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.game-over__close:hover, .game-over__close:focus-visible { color: #ff6b6b; border-color: rgba(255, 107, 107, .55); background: rgba(255, 107, 107, .08); outline: none; }
+[data-theme="light"] .game-over__close { display: grid; }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }
 
 .pad { display: none; }
@@ -256,7 +265,7 @@ section.s { padding: 5rem 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .game, .hero__actions { transition: none; } .hero.is-gaming .pad { animation: none; } }
 @media (max-width: 720px) {
-  /* HP: tombol game mode, info, dan brain cells dibuat lebih kecil agar tidak mengganggu */
+  /* HP: tombol game mode, info, dan hitungan apel dibuat lebih kecil agar tidak mengganggu */
   .game-ui { top: 4.7rem; left: .9rem; gap: .4rem; }
   .game-btn { padding: .32rem .75rem; font-size: .62rem; letter-spacing: .1em; gap: .4rem; }
   .game-btn__dot { width: .4rem; height: .4rem; }
@@ -364,3 +373,31 @@ section.s .wrap { width: min(60rem, 100% - 3rem); }   /* semua bagian selebar "T
 .about__photo:hover { transform: translateY(-4px) rotate(1deg); }
 .about__photo img { display: block; width: 100%; height: auto; }
 @media (max-width: 720px) { .about { grid-template-columns: 1fr; } .about__photo { max-width: 17rem; } }
+
+/* ---------- Dekorasi tanaman piksel di tepi halaman (logika di decor.js) ---------- */
+main, .footer { position: relative; z-index: 1; }
+.decor { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
+.decor-twigs { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.twig {
+  position: absolute; pointer-events: auto; cursor: pointer; image-rendering: pixelated;
+  transform: rotate(var(--r, 0rad)); transform-origin: 50% 50%;
+}
+
+.twig.down { cursor: default; }
+@keyframes twig-wiggle { from { transform: rotate(calc(var(--r) - .07rad)); } to { transform: rotate(calc(var(--r) + .07rad)); } }
+@media (prefers-reduced-motion: reduce) { .twig:not(.down):not(.hit):hover { animation: none; } }
+.twig:not(.down):not(.hit):hover { animation: twig-wiggle .35s ease-in-out infinite alternate; }
+.twig.hit { animation: twig-hit .28s ease-out; }
+@keyframes twig-hit {
+  30% { transform: rotate(calc(var(--r) + .16rad)); }
+  65% { transform: rotate(calc(var(--r) - .08rad)); }
+}
+.twig-hint {
+  position: absolute; pointer-events: none; image-rendering: pixelated; opacity: .85;
+  animation: twig-tap 1.3s ease-in-out infinite;
+}
+@keyframes twig-tap { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-2px); } }
+.chip { position: absolute; left: 0; top: 0; width: 5px; height: 5px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .twig-hint, .twig.hit { animation: none; } }
+.apple { transform-origin: 50% 0; }              /* menggantung & berayun dari tangkainya */
+.apple.down { transform-origin: 50% 50%; }

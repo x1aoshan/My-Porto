@@ -86,13 +86,16 @@
             <li><kbd>↓</kbd> drop down</li>
             <li><kbd>esc</kbd> exit</li>
           </ul>
-          <p class="howto__goal">Collect your scattered brain cells and dodge the logs thrown by the red guy. Don't fall!</p>
+          <p class="howto__goal">Collect the scattered apples and dodge the logs thrown by the red guy. Don't fall!</p>
         </div>
       </div>
       <div class="game-over" id="gameOver" hidden>
         <div class="game-over__box" role="alertdialog" aria-labelledby="overTitle">
+          <button class="game-over__close" id="overClose" type="button" aria-label="Close and exit game mode">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
           <h2 id="overTitle">you fell</h2>
-          <p id="overText">your brain cells scatter further</p>
+          <p id="overText">your apples rolled away</p>
           <button class="btn btn--sm" id="retry" type="button">try again</button>
           <small>or press space</small>
         </div>
@@ -413,5 +416,6 @@
     })();
   </script>
   <script src="game.js"></script>
+  <script src="decor.js"></script>
 </body>
 </html>

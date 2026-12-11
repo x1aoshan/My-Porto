@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eksplorasi kayu piksel untuk background porto</title>
+<style>
+  :root { --bg: #f4f1ea; --fg: #2a2622; --mute: #6f685f; --line: #ddd5c6; --card: #fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+  header { padding-top: 28px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; color: var(--mute); max-width: 75ch; }
+  .palette { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0 6px; }
+  .palette div { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mute); }
+  .sw { width: 20px; height: 20px; border-radius: 4px; border: 1px solid #0002; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 16px 0 18px; position: sticky; top: 0; background: var(--bg); z-index: 3; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .bar label { font-size: 13px; color: var(--mute); display: flex; gap: 6px; align-items: center; }
+  .bar select, .bar button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; color: var(--fg); }
+  .bar button.primary { background: #3b1414; color: #fff; border-color: #3b1414; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  figcaption { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); }
+  figcaption b { font-weight: 600; font-size: 14px; }
+  figcaption small { display: block; color: var(--mute); font-size: 12.5px; line-height: 1.35; }
+  figcaption button { flex: none; font: inherit; font-size: 12.5px; padding: 4px 9px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+  section.preview { margin: 34px 0 56px; }
+  .previews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+  .previews figure canvas { aspect-ratio: 16 / 9; }
+  @media (max-width: 760px) { .previews { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Eksplorasi kayu piksel: bahan background porto</h1>
+  <p>Diturunkan dari gambar tunas, daun, dan ranting kirimanmu. Kayu memakai satu warna gelap pekat dengan lubang dan goresan kosong
+     (tekstur kulit kayu), tepinya bergerigi dan ada serpihan satu baris yang mencuat. Daun memakai empat tingkat hijau dengan garis tepi gelap,
+     tunas memakai hijau sage pucat dengan aksen hijau limau. Ini belum dipasang di portofolio.</p>
+  <div class="palette" id="palette"></div>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <label>Warna kayu
+      <select id="tone">
+        <option value="#3b1414">Marun asli</option>
+        <option value="#4b2617">Coklat tua</option>
+        <option value="#9a6a46">Kayu terang (untuk tema gelap)</option>
+      </select>
+    </label>
+    <label>Latar kartu
+      <select id="bgSel">
+        <option value="#ffffff">Putih (seperti sketsamu)</option>
+        <option value="#faf3e3">Tema terang porto</option>
+        <option value="#0a192f">Tema gelap porto</option>
+      </select>
+    </label>
+    <button class="primary" id="again" type="button">Acak ulang semua bentuk</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="preview">
+    <h2>Simulasi sebagai background</h2>
+    <p>Gambaran kasar: beberapa variasi ditaruh di sudut dan tepi halaman, di belakang blok konten. Kotak abu-abu mewakili tulisan.</p>
+    <div class="previews">
+      <figure><canvas id="pvLight" width="960" height="540"></canvas><figcaption><div><b>Tema terang porto</b><small>Latar krem #faf3e3</small></div></figcaption></figure>
+      <figure><canvas id="pvDark" width="960" height="540"></canvas><figcaption><div><b>Tema gelap porto</b><small>Latar navy #0a192f, kayu memakai warna terang</small></div></figcaption></figure>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var N = 64;                         // ukuran grid tiap variasi: 64 x 64 piksel
+  var LEAF = { 10: '#3d5227', 11: '#5f8a33', 12: '#6f9a42', 13: '#7db53a', 14: '#8fd142' };   // daun besar
+  var SPROUT = { 20: '#36472a', 21: '#8fa274', 22: '#a2b886', 23: '#93df45', 24: '#6cc70a' }; // tunas
+
+  // palet di kepala halaman
+  var palEl = document.getElementById('palette');
+  [['#3b1414', 'kayu'], ['#3d5227', 'garis daun'], ['#5f8a33', 'daun gelap'], ['#7db53a', 'daun terang'], ['#8fd142', 'kilau daun'],
+   ['#36472a', 'garis tunas'], ['#8fa274', 'tunas sage'], ['#a2b886', 'sage terang'], ['#93df45', 'limau']].forEach(function (c) {
+    palEl.insertAdjacentHTML('beforeend', '<div><span class="sw" style="background:' + c[0] + '"></span>' + c[1] + ' ' + c[0] + '</div>');
+  });
+
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function blank() { var g = []; for (var y = 0; y < N; y++) { g.push(new Array(N).fill(0)); } return g; }
+  function inb(x, y) { return x >= 0 && y >= 0 && x < N && y < N; }
+  function set(g, x, y, v) { x = Math.round(x); y = Math.round(y); if (inb(x, y)) g[y][x] = v; }
+  function disk(g, cx, cy, r, v) {
+    for (var y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
+      for (var x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+        var dx = x - cx, dy = y - cy;
+        if (dx * dx + dy * dy <= r * r + 0.15 && inb(x, y)) g[y][x] = v;
+      }
+  }
+  function bez(p, t) {
+    var u = 1 - t;
+    if (p.length === 2) return [p[0][0] * u + p[1][0] * t, p[0][1] * u + p[1][1] * t];
+    if (p.length === 3) return [u * u * p[0][0] + 2 * u * t * p[1][0] + t * t * p[2][0], u * u * p[0][1] + 2 * u * t * p[1][1] + t * t * p[2][1]];
+    return [u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0],
+            u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1]];
+  }
+  // garis bertekanan: lebar w0 di awal mengecil ke w1 di ujung
+  function stroke(g, R, pts, w0, w1, v, jit) {
+    v = v || 1; jit = jit === undefined ? 0.55 : jit;
+    for (var i = 0; i <= 200; i++) {
+      var t = i / 200, q = bez(pts, t), r = (w0 + (w1 - w0) * t) / 2;
+      disk(g, q[0] + (R() - 0.5) * jit, q[1] + (R() - 0.5) * jit, Math.max(0.45, r + (R() - 0.5) * jit), v);
+    }
+  }
+  function polyStroke(g, R, pts, w0, w1, v) {
+    for (var i = 0; i < pts.length; i++) {
+      var t = i / (pts.length - 1);
+      disk(g, pts[i][0] + (R() - 0.5) * 0.5, pts[i][1] + (R() - 0.5) * 0.5, Math.max(0.45, (w0 + (w1 - w0) * t) / 2), v || 1);
+    }
+  }
+
+  // Tekstur kulit kayu: lubang, goresan kosong, tepi bergerigi, serpihan mencuat
+  function bark(g, R, o) {
+    o = o || {};
+    var hole = o.hole === undefined ? 0.05 : o.hole, streak = o.streak === undefined ? 0.03 : o.streak;
+    var splinter = o.splinter === undefined ? 0.05 : o.splinter, nibble = o.nibble === undefined ? 0.07 : o.nibble;
+    var src = g.map(function (r) { return r.slice(); });
+    function S(x, y) { return inb(x, y) && src[y][x] === 1; }
+    function interior(x, y) { return S(x, y) && S(x + 1, y) && S(x - 1, y) && S(x, y + 1) && S(x, y - 1); }
+    var woods = [];
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (S(x, y)) woods.push([x, y]);
+    woods.forEach(function (c) {
+      var x = c[0], y = c[1], inn = interior(x, y);
+      if (inn && R() < hole) g[y][x] = 0;
+      if (!inn && R() < nibble) g[y][x] = 0;
+      if (!inn && R() < splinter) {
+        var dir = !S(x + 1, y) ? 1 : !S(x - 1, y) ? -1 : 0;
+        if (dir) for (var k = 1, L = 1 + Math.floor(R() * 4); k <= L; k++) { var nx = x + dir * k; if (!inb(nx, y)) break; if (g[y][nx] === 0) g[y][nx] = 1; }
+      }
+    });
+    var ns = Math.round(woods.length * streak);
+    for (var i = 0; i < ns; i++) {
+      var c = woods[Math.floor(R() * woods.length)], h = R() < 0.65, L2 = 2 + Math.floor(R() * 4);
+      if (!interior(c[0], c[1])) continue;
+      for (var k2 = 0; k2 < L2; k2++) {
+        var xx = c[0] + (h ? k2 : 0), yy = c[1] + (h ? 0 : k2);
+        if (!interior(xx, yy)) break;
+        g[yy][xx] = 0;
+      }
+    }
+  }
+  // cincin mata kayu (lingkaran kosong)
+  function knot(g, R, cx, cy, r) {
+    for (var y = Math.floor(cy - r - 1); y <= cy + r + 1; y++)
+      for (var x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+        if (!inb(x, y)) continue;
+        var d = Math.hypot(x - cx, y - cy);
+        if (Math.abs(d - r) < 0.6 && g[y][x] === 1 && R() > 0.15) g[y][x] = 0;
+      }
+  }
+
+  // Daun: bentuk runcing, garis tepi gelap, gradasi 4 tingkat (pal+1 tergelap ... pal+4 kilau)
+  function leaf(g, R, cx, cy, len, wid, ang, pal, vein) {
+    var ca = Math.cos(ang), sa = Math.sin(ang), m = Math.ceil(Math.max(len, wid)) + 2, cells = [], key = {};
+    function uv(x, y) { var dx = x - cx, dy = y - cy; return [(dx * ca + dy * sa) / len, (-dx * sa + dy * ca) / wid]; }
+    for (var y = Math.floor(cy - m); y <= cy + m; y++)
+      for (var x = Math.floor(cx - m); x <= cx + m; x++) {
+        var q = uv(x, y), taper = 1 - Math.pow(Math.abs(q[0]), 1.7);
+        if (Math.abs(q[0]) <= 1 && Math.abs(q[1]) <= taper && inb(x, y)) { cells.push([x, y]); key[x + ',' + y] = 1; }
+      }
+    cells.forEach(function (c) {
+      var x = c[0], y = c[1];
+      var edge = !key[(x + 1) + ',' + y] || !key[(x - 1) + ',' + y] || !key[x + ',' + (y + 1)] || !key[x + ',' + (y - 1)];
+      if (edge) { g[y][x] = pal; return; }
+      var q = uv(x, y), s = 1 - Math.min(1, Math.hypot(q[0] * 0.85, (q[1] + 0.22) * 1.15)) + (R() - 0.5) * 0.1;
+      g[y][x] = s > 0.6 ? pal + 4 : s > 0.4 ? pal + 3 : s > 0.18 ? pal + 2 : pal + 1;
+    });
+    if (vein) {
+      for (var t = -0.7; t <= 0.45; t += 0.08) {
+        var vx = cx + Math.cos(ang) * t * len, vy = cy + Math.sin(ang) * t * len;
+        if (inb(Math.round(vx), Math.round(vy)) && g[Math.round(vy)][Math.round(vx)] > pal) set(g, vx, vy, pal);
+      }
+    }
+  }
+  // Tunas: dua daun sage + batang + akar kecil
+  function sprout(g, R, x, y, s) {
+    s = s || 1;
+    stroke(g, R, [[x, y], [x - 0.5, y + 6 * s], [x, y + 11 * s]], 1.1, 1, 20, 0.2);
+    stroke(g, R, [[x, y + 10 * s], [x - 2 * s, y + 10 * s]], 1, 1, 20, 0);
+    stroke(g, R, [[x, y + 10.5 * s], [x + 2 * s, y + 12 * s], [x + 3 * s, y + 14 * s]], 1, 1, 20, 0);
+    leaf(g, R, x - 4.5 * s, y - 2.5 * s, 5.2 * s, 3 * s, Math.atan2(-2.5, -4.5), 20, true);
+    leaf(g, R, x + 5 * s, y - 3.5 * s, 5.6 * s, 3.1 * s, Math.atan2(-3.5, 5), 20, true);
+  }
+
+  // ---------- Variasi bentuk kayu ----------
+  var VARIANTS = [
+    { name: 'Ranting lengkung', note: 'Paling dekat dengan sketsamu: lengkung C, tebal di atas, menipis ke bawah.', make: function (g, R) {
+      stroke(g, R, [[24, 11], [58, 3], [61, 40], [38, 62]], 10, 3);
+      stroke(g, R, [[14, 7], [36, 3], [63, 5]], 3.5, 2);
+      stroke(g, R, [[52, 10], [56, 4], [60, 1]], 2.5, 1);
+      bark(g, R);
+    } },
+    { name: 'Batang tegak', note: 'Batang vertikal dengan dua cabang samping dan satu mata kayu.', make: function (g, R) {
+      var p = [[31, 66], [25, 44], [37, 22], [30, -2]];
+      stroke(g, R, p, 13, 7);
+      stroke(g, R, [[31, 34], [42, 26], [55, 13]], 5, 1.5);
+      stroke(g, R, [[29, 47], [20, 40], [6, 31]], 5, 1.5);
+      bark(g, R);
+      var k = bez(p, 0.28); knot(g, R, k[0], k[1], 2.4);
+    } },
+    { name: 'Akar menjalar', note: 'Pangkal di atas, akar menyebar ke bawah; cocok untuk tepi atas halaman.', make: function (g, R) {
+      stroke(g, R, [[32, -2], [33, 6], [32, 13]], 15, 12);
+      for (var i = 0; i < 5; i++) {
+        var ex = 5 + i * 13.5 + (R() - 0.5) * 6, ey = 48 + R() * 14, mid = i === 2 ? 7 : i === 1 || i === 3 ? 5.5 : 4;
+        stroke(g, R, [[32, 11], [32 + (ex - 32) * 0.25, 26 + R() * 6], [ex, ey]], mid, 1);
+      }
+      bark(g, R, { streak: 0.04 });
+    } },
+    { name: 'Cabang bercabang', note: 'Pohon ranting bercabang dua berulang; ringan dan bisa diulang.', make: function (g, R) {
+      (function tree(x, y, a, len, w, d) {
+        if (!d || len < 2) return;
+        var x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+        var mx = (x + x2) / 2 + (R() - 0.5) * len * 0.3, my = (y + y2) / 2 + (R() - 0.5) * len * 0.3;
+        stroke(g, R, [[x, y], [mx, my], [x2, y2]], w, w * 0.72, 1, 0.35);
+        var sp = 0.35 + R() * 0.25;
+        tree(x2, y2, a - sp, len * (0.66 + R() * 0.12), w * 0.66, d - 1);
+        tree(x2, y2, a + sp, len * (0.66 + R() * 0.12), w * 0.66, d - 1);
+      })(32, 66, -Math.PI / 2 + (R() - 0.5) * 0.2, 19, 7, 5);
+      bark(g, R, { hole: 0.04, streak: 0.02 });
+    } },
+    { name: 'Sulur melingkar', note: 'Ranting tipis melingkar spiral dengan daun kecil di beberapa titik.', make: function (g, R) {
+      var pts = [], ph = R() * 6.28;
+      for (var i = 0; i <= 420; i++) { var t = i / 420, a = ph + t * 2.2 * 6.283, r = 27 - 22 * t; pts.push([32 + Math.cos(a) * r, 32 + Math.sin(a) * r]); }
+      polyStroke(g, R, pts, 5, 1.6);
+      bark(g, R, { hole: 0.04 });
+      [0.18, 0.42, 0.66].forEach(function (t) {
+        var q = pts[Math.round(t * 420)], a = Math.atan2(q[1] - 32, q[0] - 32);
+        leaf(g, R, q[0] + Math.cos(a) * 4.5, q[1] + Math.sin(a) * 4.5, 4.6, 2.4, a, 10);
+      });
+    } },
+    { name: 'Kayu gelondong', note: 'Batang rebah dengan penampang cincin di ujung dan satu tunas cabang.', make: function (g, R) {
+      stroke(g, R, [[3, 37], [20, 33], [38, 35], [52, 32]], 14, 13, 1, 0.4);
+      stroke(g, R, [[22, 29], [25, 21], [31, 15]], 3.5, 1.4);
+      bark(g, R, { hole: 0.06, streak: 0.045 });
+      for (var y = 22; y <= 42; y++) for (var x = 46; x <= 62; x++) {
+        var dx = (x - 54) / 7, dy = (y - 32) / 8.5, d = Math.hypot(dx, dy);
+        if (d <= 1) g[y][x] = 1;
+        if ((Math.abs(d - 0.35) < 0.09 || Math.abs(d - 0.7) < 0.08) && R() > 0.25) g[y][x] = 0;
+      }
+      leaf(g, R, 35, 12, 5, 2.6, -0.6, 10);
+    } },
+    { name: 'Bingkai sudut', note: 'Dua ranting dari satu sudut, menempel di tepi atas dan kiri layar.', make: function (g, R) {
+      stroke(g, R, [[1, 2], [18, 5], [40, 1], [65, 6]], 9, 2);
+      stroke(g, R, [[2, 1], [5, 20], [1, 42], [6, 65]], 9, 2);
+      stroke(g, R, [[20, 4], [25, 10], [29, 16]], 3, 1.2);
+      stroke(g, R, [[4, 24], [11, 28], [16, 33]], 3, 1.2);
+      bark(g, R);
+      leaf(g, R, 33, 19, 5.5, 3, 0.9, 10);
+      leaf(g, R, 20, 36, 5, 2.8, 0.6, 10);
+    } },
+    { name: 'Ranting, daun, dan tunas', note: 'Komposisi lengkap seperti sketsamu, dengan daun besar dan satu tunas.', make: function (g, R) {
+      stroke(g, R, [[30, 7], [60, 2], [59, 42], [42, 62]], 8, 3);
+      stroke(g, R, [[22, 5], [44, 2], [63, 4]], 3, 2);
+      bark(g, R);
+      leaf(g, R, 20, 51, 9, 6.5, -1.15, 10);
+      leaf(g, R, 55, 43, 13, 5, -1.5, 10);
+      leaf(g, R, 38, 56, 6.5, 3.6, -1.55, 10);
+      sprout(g, R, 15, 18, 1);
+    } },
+    { name: 'Ranting patah', note: 'Dua potong ranting pendek berserakan; cocok untuk mengisi ruang kosong kecil.', make: function (g, R) {
+      stroke(g, R, [[6, 22], [22, 16], [40, 20]], 6, 4);
+      stroke(g, R, [[30, 18], [34, 11], [37, 6]], 2.5, 1);
+      stroke(g, R, [[24, 46], [40, 42], [58, 48]], 5, 3.5);
+      stroke(g, R, [[47, 44], [50, 52], [52, 58]], 2.2, 1);
+      bark(g, R, { streak: 0.04 });
+    } }
+  ];
+
+  var grid = document.getElementById('grid'), tone = document.getElementById('tone'), bgSel = document.getElementById('bgSel');
+  var seed = 7, built = [];
+
+  function color(v, wood) { return v === 1 ? wood : LEAF[v] || SPROUT[v]; }
+  function paint(cv, g, bg, wood, scale) {
+    cv.width = N * scale; cv.height = N * scale;
+    var c = cv.getContext('2d');
+    if (bg) { c.fillStyle = bg; c.fillRect(0, 0, cv.width, cv.height); } else c.clearRect(0, 0, cv.width, cv.height);
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var v = g[y][x]; if (!v) continue;
+      c.fillStyle = color(v, wood); c.fillRect(x * scale, y * scale, scale, scale);
+    }
+  }
+
+  function build() {
+    built = VARIANTS.map(function (V, i) { var g = blank(); V.make(g, rng(seed * 101 + i * 7919)); return g; });
+    render();
+  }
+  function render() {
+    grid.innerHTML = '';
+    var bg = bgSel.value, wood = tone.value;
+    built.forEach(function (g, i) {
+      var fig = document.createElement('figure');
+      var cv = document.createElement('canvas');
+      paint(cv, g, bg, wood, 8);
+      fig.appendChild(cv);
+      fig.insertAdjacentHTML('beforeend', '<figcaption><div><b>' + (i + 1) + '. ' + VARIANTS[i].name + '</b><small>' + VARIANTS[i].note + '</small></div><button type="button">PNG</button></figcaption>');
+      fig.querySelector('button').addEventListener('click', function () {
+        var out = document.createElement('canvas'); paint(out, g, null, wood, 8);      // PNG transparan, 512 x 512
+        var a = document.createElement('a'); a.download = 'kayu-' + (i + 1) + '.png'; a.href = out.toDataURL('image/png'); a.click();
+      });
+      grid.appendChild(fig);
+    });
+    preview('pvLight', '#faf3e3', '#e6dcc6', tone.value === '#9a6a46' ? '#3b1414' : tone.value);
+    preview('pvDark', '#0a192f', '#16294a', '#9a6a46');
+  }
+
+  // Simulasi halaman: kayu di sudut dan tepi, konten di tengah
+  function preview(id, bg, block, wood) {
+    var cv = document.getElementById(id), c = cv.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = bg; c.fillRect(0, 0, 960, 540);
+    function put(idx, x, y, size, flip) {
+      var t = document.createElement('canvas'); paint(t, built[idx], null, wood, 4);
+      c.save(); c.globalAlpha = 0.95;
+      if (flip) { c.translate(x + size, y); c.scale(-1, 1); c.drawImage(t, 0, 0, size, size); }
+      else c.drawImage(t, x, y, size, size);
+      c.restore();
+    }
+    put(6, 0, 0, 230);            // bingkai sudut, kiri atas
+    put(7, 760, 330, 220);        // ranting + daun, kanan bawah
+    put(2, 720, -40, 200, true);  // akar, kanan atas
+    put(8, 30, 390, 160);         // ranting patah, kiri bawah
+    c.fillStyle = block;
+    [[330, 150, 300, 34], [300, 205, 360, 14], [320, 228, 320, 14], [360, 265, 240, 38]].forEach(function (r) { c.fillRect(r[0], r[1], r[2], r[3]); });
+    c.fillRect(380, 60, 200, 70);
+  }
+
+  tone.addEventListener('change', render);
+  bgSel.addEventListener('change', render);
+  document.getElementById('again').addEventListener('click', function () { seed = Math.floor(Math.random() * 1e6); build(); });
+  build();
+})();
+</script>
+</body>
+</html>

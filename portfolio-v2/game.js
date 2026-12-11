@@ -1,6 +1,6 @@
 /* Mini game in the hero section: a Mario-style platformer.
    A purple ghost character (own pixel art), thin platforms, a red enemy that throws logs,
-   and brain cells to collect. Falling or getting hit by a log ends the game. */
+   and apples to collect. Falling or getting hit by a log ends the game. */
 (function () {
   var hero = document.getElementById('beranda');
   var cv = document.getElementById('game');
@@ -107,9 +107,30 @@
     frontHot: bake(SPRITES.front, HOT), leftHot: bake(SPRITES.left, HOT),
     frontAsh: bake(SPRITES.front, ASH), leftAsh: bake(SPRITES.left, ASH)
   };
+  // Apel yang dikumpulkan: sama dengan apel di pohon dekorasi (merah bergradasi, cahaya dari kiri atas)
+  IMG.apple = (function () {
+    var AW = 12, AH = 13, c = document.createElement('canvas'); c.width = AW; c.height = AH;
+    var g = c.getContext('2d'), RED = ['#7d141b', '#a81d24', '#d4302f', '#f2584c', '#ffc1b0'];
+    var LEAF = { 10: '#2f4a22', 11: '#5f8a33', 12: '#6f9a42', 13: '#7db53a', 14: '#8fd142' };
+    function body(x, y) {
+      var dy = (y - 7.4) / 4.9, dx = (x - 5.5) / 5.2 * (1 + Math.max(0, dy) * 0.2);
+      return dx * dx + dy * dy <= 1 && (x - 5.5) * (x - 5.5) + (y - 2.4) * (y - 2.4) >= 2.1;
+    }
+    function px(x, y, col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+    for (var y = 0; y < AH; y++) for (var x = 0; x < AW; x++) {
+      if (!body(x, y)) continue;
+      if (!body(x + 1, y) || !body(x - 1, y) || !body(x, y + 1) || !body(x, y - 1)) { px(x, y, '#4a0c12'); continue; }
+      var v = 1 - Math.hypot((x - 3.4) * 0.9, y - 5.6) / 7.2;
+      px(x, y, RED[v > 0.84 ? 4 : v > 0.64 ? 3 : v > 0.42 ? 2 : v > 0.2 ? 1 : 0]);
+    }
+    [[6, 0], [6, 1], [5, 2], [5, 3]].forEach(function (q) { px(q[0], q[1], '#64ffda'); });   // tangkai
+    [[8, 0, 13], [9, 0, 14], [10, 0, 10], [7, 1, 12], [8, 1, 13], [9, 1, 14], [10, 1, 13], [11, 1, 10],
+     [7, 2, 11], [8, 2, 12], [9, 2, 12], [10, 2, 10], [8, 3, 10], [9, 3, 10]].forEach(function (q) { px(q[0], q[1], LEAF[q[2]]); });
+    return c;
+  })();
 
   /* ---------- Fisika ---------- */
-  var G = 1900, JUMP = 700, SPEED = 250, SCALE = 2.6, PSCALE = 1.8, CELLS = 6;
+  var G = 1900, JUMP = 700, SPEED = 250, SCALE = 2.6, PSCALE = 1.8, APPLES = 6;
 
   var W = 0, H = 0, dpr = 1;
   var on = false, visible = true, raf = 0, last = 0, t = 0;
@@ -118,7 +139,7 @@
   var pendingStart = false;     // nyalakan game setelah langit kembali malam
   var burnT = 0, parts = [];
   var keys = { left: false, right: false, jump: false, down: false };
-  var p, plats, logs, cells, enemy, floorSolid, throwT, got, total = CELLS;
+  var p, plats, logs, apples, enemy, floorSolid, throwT, got, total = APPLES;
   var themeBtn = document.getElementById('themeToggle');
   var notice = document.getElementById('gameNotice');
   var noticeT;
@@ -225,16 +246,16 @@
       enemy = { pl: ep, x: ex, y: ep.y - eh, w: ew, h: eh, anim: 0 };
     }
 
-    // Sel otak di papan; kalau papannya kurang, sisanya di lantai
+    // Apel di papan; kalau papannya kurang, sisanya di lantai
     var pool = ups.filter(function (pl) { return pl !== enemy.pl; });
     pool.sort(function () { return Math.random() - 0.5; });
-    cells = pool.slice(0, CELLS).map(function (pl) {
-      return { x: pl.x + pl.w / 2, y: pl.y - 20, got: false, ph: Math.random() * 6 };
+    apples = pool.slice(0, APPLES).map(function (pl) {
+      return { x: pl.x + pl.w / 2, y: pl.y - 22, got: false, ph: Math.random() * 6 };
     });
-    for (var c = cells.length; c < CELLS; c++) {
-      cells.push({ x: W * (0.3 + 0.6 * (c - pool.length + 0.5) / (CELLS - pool.length)), y: floorY - 20, got: false, ph: Math.random() * 6 });
+    for (var c = apples.length; c < APPLES; c++) {
+      apples.push({ x: W * (0.3 + 0.6 * (c - pool.length + 0.5) / (APPLES - pool.length)), y: floorY - 22, got: false, ph: Math.random() * 6 });
     }
-    total = cells.length;
+    total = apples.length;
   }
 
   function reset() {
@@ -246,15 +267,15 @@
     updateHud();
   }
 
-  function updateHud() { hud.textContent = 'brain cells ' + got + '/' + total; }
+  function updateHud() { hud.textContent = 'apples ' + got + '/' + total; }
 
   function end(kind) {
     if (state === 'over') return;
     state = 'over';
     if (kind === 'burn') { overTitle.textContent = 'you got burned!'; overText.textContent = 'the sun is too hot. this game can only be played in night mode'; retry.textContent = 'switch to night'; }
-    else if (kind === 'win') { overTitle.textContent = 'you made it!'; overText.textContent = 'all brain cells collected'; retry.textContent = 'play again'; }
+    else if (kind === 'win') { overTitle.textContent = 'you made it!'; overText.textContent = 'all apples collected'; retry.textContent = 'play again'; }
     else if (kind === 'log') { overTitle.textContent = 'hit by a log!'; overText.textContent = 'watch out for the red guy'; retry.textContent = 'try again'; }
-    else { overTitle.textContent = 'you fell'; overText.textContent = 'your brain cells scatter further'; retry.textContent = 'try again'; }
+    else { overTitle.textContent = 'you fell'; overText.textContent = 'your apples rolled away'; retry.textContent = 'try again'; }
     if (kind !== 'burn' && isLight()) retry.textContent = 'switch to night';
     over.classList.toggle('is-win', kind === 'win');
     over.hidden = false;
@@ -310,6 +331,7 @@
 
   // Pemberitahuan: game hanya untuk mode malam
   function showNotice() {
+    hideHowto();
     notice.hidden = false;
     clearTimeout(noticeT);
     noticeT = setTimeout(function () { notice.hidden = true; }, 5000);
@@ -396,8 +418,8 @@
     }
 
     var cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-    cells.forEach(function (c) {
-      if (!c.got && Math.abs(c.x - cx) < 24 && Math.abs(c.y - cy) < 28) { c.got = true; got++; updateHud(); }
+    apples.forEach(function (a) {
+      if (!a.got && Math.abs(a.x - cx) < 24 && Math.abs(a.y - cy) < 28) { a.got = true; got++; updateHud(); }
     });
     if (total && got === total) end('win');
   }
@@ -407,7 +429,6 @@
     ctx.clearRect(0, 0, W, H);
     var css = getComputedStyle(root);
     var accent = css.getPropertyValue('--accent').trim() || '#64ffda';
-    var dot = css.getPropertyValue('--dot').trim() || '100,255,218';
 
     plats.forEach(function (pl) {
       ctx.fillStyle = accent; ctx.globalAlpha = 0.6;
@@ -417,13 +438,14 @@
       ctx.globalAlpha = 1;
     });
 
-    cells.forEach(function (c) {
-      if (c.got) return;
-      var s = 1 + Math.sin(t * 4 + c.ph) * 0.15;
-      ctx.fillStyle = 'rgba(' + dot + ',0.18)';
-      ctx.beginPath(); ctx.arc(c.x, c.y, 11 * s, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(' + dot + ',0.95)';
-      ctx.beginPath(); ctx.arc(c.x, c.y, 4.5 * s, 0, 6.283); ctx.fill();
+    // Apel: melayang naik-turun pelan dengan cahaya merah lembut di belakangnya
+    ctx.imageSmoothingEnabled = false;
+    apples.forEach(function (a) {
+      if (a.got) return;
+      var bob = Math.sin(t * 3 + a.ph) * 3;
+      ctx.fillStyle = 'rgba(255,90,80,' + (0.15 + Math.sin(t * 4 + a.ph) * 0.05) + ')';
+      ctx.beginPath(); ctx.arc(a.x, a.y + bob + 2, 15, 0, 6.283); ctx.fill();
+      ctx.drawImage(IMG.apple, Math.round(a.x - 12), Math.round(a.y + bob - 13), 24, 26);
     });
 
     // Kayu bulat
@@ -515,14 +537,19 @@
 
   btn.addEventListener('click', function () { setOn(!on); });
   retry.addEventListener('click', function () { restart(); retry.blur(); });
+  // Tombol tutup di popup (tampil di tema terang): keluar dari game mode
+  document.getElementById('overClose').addEventListener('click', function () { setOn(false); });
 
+  // Popup "ganti ke malam" dan "how to play" tidak boleh tampil bersamaan: yang tampil adalah tombol terakhir yang diklik
+  function hideHowto() { howto.hidden = true; infoBtn.setAttribute('aria-expanded', 'false'); }
   infoBtn.addEventListener('click', function (e) {
     e.stopPropagation();
+    notice.hidden = true; clearTimeout(noticeT);
     howto.hidden = !howto.hidden;
     infoBtn.setAttribute('aria-expanded', String(!howto.hidden));
   });
   document.addEventListener('click', function (e) {
-    if (!howto.hidden && !howto.contains(e.target)) { howto.hidden = true; infoBtn.setAttribute('aria-expanded', 'false'); }
+    if (!howto.hidden && !howto.contains(e.target)) hideHowto();
   });
 
   var MAP = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right',
